@@ -10,6 +10,7 @@ const PHONE_DISPLAY = "+91 93023 59022";
 const EMAIL_DISPLAY = "sharmapavan8451@gmail.com";
 const INSTAGRAM_URL =
   "https://www.instagram.com/pavan_sharma0002?cnvx=Y2p6NTVpa2cxaGN0";
+const LIVE_URL = "https://maa-baglamukhi1.vercel.app/";
 
 const HAVAN_CARDS = [
   {
@@ -63,7 +64,7 @@ const PUJA_LIST = [
   {
     title: "बगलामुखी पूजा",
     category: "puja",
-    tag: "सर्व बगलामुखी पूजा",
+    tag: "माँ बगलामुखी नलखेड़ा",
     desc: "विप्र वाणी वैदिक गुरुकुल उज्जैन की शास्त्रीय विधि से बगलामुखी पूजा।",
   },
   {
@@ -127,13 +128,13 @@ const GALLERY_SLIDES = [
     src: "/images/baglamukhi-maa-1.jpeg",
     fallback: "/images/temple.webp",
     title: "श्री माँ बगलामुखी पीताम्बरा देवी — दिव्य दर्शन",
-    caption: "जय माँ बगलामुखी • सर्व बाधा निवारण एवं विजय कृपा",
+    caption: "जय माँ बगलामुखी • माँ बगलामुखी नलखेड़ा",
   },
   {
     src: "/images/baglamukhi-maa-2.jpeg",
     fallback: "/images/temple.webp",
     title: "माँ बगलामुखी महाविद्या — पावन स्वरूप",
-    caption: "विप्र वाणी वैदिक गुरुकुल उज्जैन एवं नलखेड़ा सिद्धपीठ परंपरा",
+    caption: "विप्र वाणी वैदिक गुरुकुल उज्जैन • माँ बगलामुखी नलखेड़ा",
   },
   {
     src: "/images/deepak-puja.jpeg",
@@ -145,13 +146,13 @@ const GALLERY_SLIDES = [
     src: "/images/pavan-3.jpeg",
     fallback: "/images/temple.webp",
     title: "पंडित पवन शर्मा — पीतांबरी वस्त्र",
-    caption: "विप्र वाणी वैदिक गुरुकुल उज्जैन • सर्व बगलामुखी पूजा",
+    caption: "विप्र वाणी वैदिक गुरुकुल उज्जैन • अनुभव: 2 वर्ष",
   },
   {
     src: "/images/pavan-1.jpeg",
     fallback: "/images/temple.webp",
     title: "पंडित पवन शर्मा — मंदिर प्रांगण",
-    caption: "विक्रांत सरकार तंत्र पूजा परंपरा",
+    caption: "माँ बगलामुखी नलखेड़ा व उज्जैन साधना परंपरा",
   },
 ];
 
@@ -186,6 +187,21 @@ const REVIEWS = [
   },
 ];
 
+const FAQS = [
+  {
+    q: "बुकिंग के लिए क्या जानकारी भेजनी होती है?",
+    a: "अपना पूरा नाम, गोत्र, मोबाइल/WhatsApp नंबर, संभावित तिथि, और चयनित पूजा/प्रयोग/हवन का विवरण भरकर सीधे WhatsApp पर भेज सकते हैं।",
+  },
+  {
+    q: "हवन के समय व दक्षिणा का विवरण क्या है?",
+    a: "सामान्य हवन (शुल्क हवन ₹500 • 21 जड़ी बूटी तांत्रिक हवन • दक्षिणा 3100 • समय 1 घंटा), विशेष हवन (शुल्क 750 • 31 जड़ी बूटी • समय 2 घंटा • दक्षिणा 5100), और महाविशेष हवन (शुल्क 1150 • 108 जड़ी बूटी • समय 3 घंटा • दक्षिणा 11000)।",
+  },
+  {
+    q: "सीधा परामर्श कैसे ले सकते हैं?",
+    a: "आप सीधे मोबाइल/WhatsApp (+91 93023 59022), ईमेल (sharmapavan8451@gmail.com), या Instagram (@pavan_sharma0002) के माध्यम से संपर्क कर सकते हैं।",
+  },
+];
+
 export default function HomePage() {
   const { t } = useLang();
   const [selectedService, setSelectedService] = useState(HAVAN_CARDS[0].bookingLabel);
@@ -196,6 +212,8 @@ export default function HomePage() {
   const [isSliderPaused, setIsSliderPaused] = useState(false);
   const [slideBroken, setSlideBroken] = useState<Record<string, boolean>>({});
   const [reviewIdx, setReviewIdx] = useState(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [videoSrc, setVideoSrc] = useState("/videos/havan-video.mp4");
   const [videoHidden, setVideoHidden] = useState(false);
 
@@ -230,12 +248,22 @@ export default function HomePage() {
   };
 
   const askWhatsApp = (label: string) => {
-    const text = `नमस्ते पंडित पवन शर्मा जी (विप्र वाणी वैदिक गुरुकुल उज्जैन), मुझे *${label}* के बारे में जानकारी व परामर्श चाहिए।`;
+    const text = `नमस्ते पंडित पवन शर्मा जी (विप्र वाणी वैदिक गुरुकुल उज्जैन • माँ बगलामुखी नलखेड़ा), मुझे *${label}* के बारे में जानकारी व परामर्श चाहिए।`;
     window.open(
       `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,
       "_blank",
       "noopener,noreferrer"
     );
+  };
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(LIVE_URL);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      setCopiedLink(false);
+    }
   };
 
   const handleVideoError = () => {
@@ -248,6 +276,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-4 overflow-x-hidden pb-14 md:pb-0">
+      {/* 1. HERO */}
       <section className="relative bg-gradient-to-br from-[#240307] via-[#5c0b14] to-[#1a0204] text-white border-b-4 border-amber-500/80">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4 min-w-0">
@@ -255,23 +284,23 @@ export default function HomePage() {
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
               <span>
                 {t(
-                  "विप्र वाणी वैदिक गुरुकुल उज्जैन • अनुभव: 2 वर्ष • माँ बगलामुखी सिद्धपीठ नलखेड़ा",
-                  "VIPRA VANI VEDIC GURUKUL UJJAIN • 2 YRS EXP • MAA BAGLAMUKHI SIDDHAPEETH NALKHEDA"
+                  "माँ बगलामुखी नलखेड़ा • विप्र वाणी वैदिक गुरुकुल उज्जैन • अनुभव: 2 वर्ष",
+                  "MAA BAGLAMUKHI NALKHEDA • VIPRA VANI VEDIC GURUKUL UJJAIN • 2 YRS EXP"
                 )}
               </span>
             </div>
 
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
               {t(
-                "पंडित पवन शर्मा — सर्व बगलामुखी एवं तंत्र पूजा",
-                "Pandit Pavan Sharma — Sarva Baglamukhi & Tantra Puja"
+                "पंडित पवन शर्मा — माँ बगलामुखी नलखेड़ा एवं पूजा सेवाएँ",
+                "Pandit Pavan Sharma — Maa Baglamukhi Nalkheda & Puja Services"
               )}
             </h1>
 
             <p className="text-xs sm:text-base font-bold text-amber-300">
               {t(
-                "सर्व बगलामुखी पूजा एवं विक्रांत सरकार तंत्र पूजा • अनुभव: 2 वर्ष",
-                "Sarva Baglamukhi Puja & Vikrant Sarkar Tantra Puja • Experience: 2 Years"
+                "विप्र वाणी वैदिक गुरुकुल उज्जैन • माँ बगलामुखी नलखेड़ा • अनुभव: 2 वर्ष",
+                "Vipra Vani Vedic Gurukul Ujjain • Maa Baglamukhi Nalkheda • Experience: 2 Years"
               )}
             </p>
 
@@ -307,14 +336,13 @@ export default function HomePage() {
               >
                 {t("सीधी WhatsApp बुकिंग", "Direct WhatsApp Booking")}
               </a>
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-black/40 hover:bg-black/65 border border-amber-300/40 text-amber-200 font-bold px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm hover:-translate-y-0.5 transition duration-200"
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="bg-black/40 hover:bg-black/65 border border-amber-300/40 text-amber-200 font-bold px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm hover:-translate-y-0.5 transition duration-200 cursor-pointer"
               >
-                Instagram
-              </a>
+                {copiedLink ? "✓ लिंक कॉपी हो गया" : "लिंक कॉपी करें"}
+              </button>
             </div>
           </div>
 
@@ -336,8 +364,8 @@ export default function HomePage() {
               </p>
               <p className="text-xs font-semibold text-stone-700">
                 {t(
-                  "अनुभव: 2 वर्ष • सर्व बगलामुखी एवं तंत्र पूजा",
-                  "2 Years Exp • Sarva Baglamukhi & Tantra Puja"
+                  "अनुभव: 2 वर्ष • माँ बगलामुखी नलखेड़ा",
+                  "2 Years Exp • Maa Baglamukhi Nalkheda"
                 )}
               </p>
               <p className="text-xs font-bold text-amber-800 mt-1">
@@ -348,6 +376,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* 2. हवन शुल्क, दक्षिणा व समय */}
       <section
         id="havan-shulk"
         className="max-w-7xl mx-auto px-3 sm:px-4 py-8 sm:py-10 space-y-6"
@@ -477,6 +506,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* 3. मंदिर परिचय व पंडित परिचय + अनुभव */}
       <section className="bg-white/85 border-y border-amber-200 py-10 px-3 sm:px-4 space-y-8">
         <div className="max-w-7xl mx-auto bg-white border border-amber-300 rounded-3xl p-4 sm:p-8 shadow-sm hover:shadow-xl transition duration-300 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-5 group overflow-hidden rounded-2xl border border-amber-300">
@@ -507,8 +537,8 @@ export default function HomePage() {
             </h2>
             <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
               {t(
-                "माँ बगलामुखी माता का यह दिव्य सिद्धपीठ मध्य प्रदेश के आगर-मालवा जिले के नलखेड़ा में पावन लखुन्दर नदी के तट पर स्थित है। पंडित पवन शर्मा जी (विप्र वाणी वैदिक गुरुकुल उज्जैन • अनुभव: 2 वर्ष) के मार्गदर्शन में सर्व बगलामुखी पूजा, ब्रह्मास्त्र प्रयोग, शताक्षरी गायत्री प्रयोग, अपराजिता प्रयोग एवं जड़ी-बूटी तांत्रिक हवन संपन्न किए जाते हैं।",
-                "This sacred Siddhapeeth of Maa Baglamukhi is situated on the banks of Lakhundar River in Nalkheda, Agar-Malwa (M.P.). Under Pandit Pavan Sharma (Vipra Vani Vedic Gurukul Ujjain • 2 Years Exp), Sarva Baglamukhi Puja, Brahmastra Prayog, and herbal tantric havans are performed."
+                "माँ बगलामुखी माता का यह दिव्य सिद्धपीठ मध्य प्रदेश के आगर-मालवा जिले के नलखेड़ा में पावन लखुन्दर नदी के तट पर स्थित है। पंडित पवन शर्मा जी (विप्र वाणी वैदिक गुरुकुल उज्जैन • अनुभव: 2 वर्ष) के मार्गदर्शन में बगलामुखी पूजा, ब्रह्मास्त्र प्रयोग, शताक्षरी गायत्री प्रयोग, अपराजिता प्रयोग एवं जड़ी-बूटी तांत्रिक हवन संपन्न किए जाते हैं।",
+                "This sacred Siddhapeeth of Maa Baglamukhi is situated on the banks of Lakhundar River in Nalkheda, Agar-Malwa (M.P.). Under Pandit Pavan Sharma (Vipra Vani Vedic Gurukul Ujjain • 2 Years Exp), Baglamukhi Puja, Brahmastra Prayog, and herbal havans are performed."
               )}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs pt-1">
@@ -547,8 +577,8 @@ export default function HomePage() {
               </h3>
               <p className="text-xs sm:text-sm text-stone-700 leading-relaxed max-w-3xl">
                 {t(
-                  "अनुभव: 2 वर्ष • सर्व बगलामुखी पूजा एवं विक्रांत सरकार तंत्र पूजा, बगलामुखी ब्रह्मास्त्र प्रयोग, शताक्षरी गायत्री प्रयोग, अपराजिता प्रयोग एवं जड़ी-बूटी तांत्रिक हवन विशेषज्ञ।",
-                  "2 Years Experience • Specialist in Sarva Baglamukhi Puja, Vikrant Sarkar Tantra Puja, Brahmastra Prayog, and herbal tantric havans."
+                  "अनुभव: 2 वर्ष • माँ बगलामुखी नलखेड़ा व उज्जैन गुरुकुल परंपरा के अनुसार बगलामुखी पूजा, ब्रह्मास्त्र प्रयोग, शताक्षरी गायत्री प्रयोग, अपराजिता प्रयोग एवं जड़ी-बूटी तांत्रिक हवन सेवाएँ।",
+                  "2 Years Experience • Baglamukhi Puja, Brahmastra Prayog, Shatakshari Gayatri Prayog, Aparajita Prayog, and herbal tantric havans."
                 )}
               </p>
             </div>
@@ -589,6 +619,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* 4. GALLERY SLIDER + VIDEO */}
       <section className="max-w-7xl mx-auto px-3 sm:px-4 py-10 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -706,12 +737,41 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-3 sm:px-4 pb-4">
+      {/* 5. FAQ + संपर्क */}
+      <section className="max-w-7xl mx-auto px-3 sm:px-4 space-y-6 pb-4">
+        <div className="bg-white border border-amber-300 rounded-3xl p-5 sm:p-7 shadow-sm space-y-3">
+          <p className="text-xs font-bold text-amber-800">• सामान्य प्रश्न •</p>
+          <h3 className="text-xl sm:text-2xl font-extrabold text-[#1f1410]">
+            अक्सर पूछे जाने वाले प्रश्न
+          </h3>
+          <div className="divide-y divide-amber-200">
+            {FAQS.map((faq, idx) => (
+              <div key={faq.q} className="py-3">
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                  className="w-full flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-extrabold text-[#1f1410] cursor-pointer"
+                >
+                  <span>{faq.q}</span>
+                  <span className="text-[#6b0f1a] text-base">
+                    {openFaq === idx ? "−" : "+"}
+                  </span>
+                </button>
+                {openFaq === idx && (
+                  <p className="mt-2 text-xs sm:text-sm text-stone-600 leading-relaxed">
+                    {faq.a}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="bg-white border border-amber-300 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1 text-xs sm:text-sm text-stone-800 min-w-0">
             <p className="text-xs font-bold text-amber-800">• संपर्क विवरण •</p>
             <h3 className="text-lg sm:text-xl font-extrabold text-[#1f1410]">
-              पंडित पवन शर्मा — विप्र वाणी वैदिक गुरुकुल, उज्जैन • माँ बगलामुखी सिद्धपीठ, नलखेड़ा
+              पंडित पवन शर्मा — माँ बगलामुखी नलखेड़ा • विप्र वाणी वैदिक गुरुकुल उज्जैन
             </h3>
             <p className="break-words">
               <strong>मोबाइल / WhatsApp:</strong> {PHONE_DISPLAY} •{" "}
@@ -737,6 +797,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* 6. WhatsApp Booking Form */}
       <BookingForm selectedService={selectedService} />
     </div>
   );
