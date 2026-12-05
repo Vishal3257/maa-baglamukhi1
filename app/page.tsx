@@ -1,69 +1,743 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useLang } from "@/components/LanguageProvider";
+import BookingForm from "@/components/BookingForm";
+
+const WHATSAPP_NUMBER = "919302359022";
+const PHONE_DISPLAY = "+91 93023 59022";
+const EMAIL_DISPLAY = "sharmapavan8451@gmail.com";
+const INSTAGRAM_URL =
+  "https://www.instagram.com/pavan_sharma0002?cnvx=Y2p6NTVpa2cxaGN0";
+
+const HAVAN_CARDS = [
+  {
+    titleHi: "सामान्य हवन",
+    titleEn: "Samanya Havan",
+    badgeHi: "21 जड़ी-बूटी तांत्रिक हवन",
+    badgeEn: "21 Herbs Tantric Havan",
+    feeLine: "शुल्क हवन ₹500",
+    dakshinaLine: "दक्षिणा 3100",
+    timeLine: "समय 1 घंटा",
+    descHi:
+      "शुल्क हवन ₹500 • 21 प्रकार की जड़ी बूटी द्वारा तांत्रिक हवन • दक्षिणा 3100 • समय 1 घंटा।",
+    descEn:
+      "Fee ₹500 • 21 herbs tantric havan • Dakshina 3100 • Time 1 hour.",
+    bookingLabel:
+      "सामान्य हवन (शुल्क हवन ₹500 • 21 जड़ी बूटी तांत्रिक हवन • दक्षिणा 3100 • समय 1 घंटा)",
+  },
+  {
+    titleHi: "विशेष हवन",
+    titleEn: "Vishesh Havan",
+    badgeHi: "31 जड़ी-बूटी तांत्रिक हवन",
+    badgeEn: "31 Herbs Tantric Havan",
+    feeLine: "शुल्क 750 • दक्षिणा 5100",
+    dakshinaLine: "31 प्रकार की जड़ी बूटी से तांत्रिक हवन",
+    timeLine: "समय 2 घंटा",
+    descHi:
+      "शुल्क 750 • 31 प्रकार की जड़ी बूटी से तांत्रिक हवन • समय 2 घंटा • दक्षिणा 5100।",
+    descEn:
+      "Fee 750 • 31 herbs tantric havan • Time 2 hours • Dakshina 5100.",
+    bookingLabel:
+      "विशेष हवन (शुल्क 750 • 31 प्रकार की जड़ी बूटी से तांत्रिक हवन • समय 2 घंटा • दक्षिणा 5100)",
+  },
+  {
+    titleHi: "महाविशेष हवन",
+    titleEn: "Mahavishesh Havan",
+    badgeHi: "108 जड़ी-बूटी तंत्रोक्त हवन",
+    badgeEn: "108 Herbs Tantrokta Havan",
+    feeLine: "शुल्क 1150 • दक्षिणा 11000",
+    dakshinaLine: "108 प्रकार की जड़ी बूटी द्वारा तंत्रोक्त हवन",
+    timeLine: "समय 3 घंटा",
+    descHi:
+      "शुल्क 1150 • 108 प्रकार की जड़ी बूटी द्वारा तंत्रोक्त हवन • समय 3 घंटा • दक्षिणा 11000।",
+    descEn:
+      "Fee 1150 • 108 herbs tantrokta havan • Time 3 hours • Dakshina 11000.",
+    bookingLabel:
+      "महाविशेष हवन (शुल्क 1150 • 108 प्रकार की जड़ी बूटी द्वारा तंत्रोक्त हवन • समय 3 घंटा • दक्षिणा 11000)",
+  },
+];
+
+const PUJA_LIST = [
+  {
+    title: "बगलामुखी पूजा",
+    category: "puja",
+    tag: "सर्व बगलामुखी पूजा",
+    desc: "विप्र वाणी वैदिक गुरुकुल उज्जैन की शास्त्रीय विधि से बगलामुखी पूजा।",
+  },
+  {
+    title: "बगलामुखी ब्रह्मास्त्र प्रयोग",
+    category: "prayog",
+    tag: "ब्रह्मास्त्र प्रयोग",
+    desc: "यह बगलामुखी ब्रह्मास्त्र प्रयोग है — विशेष साधना व संकल्प।",
+  },
+  {
+    title: "बगलामुखी शताक्षरी गायत्री प्रयोग",
+    category: "prayog",
+    tag: "शताक्षरी गायत्री प्रयोग",
+    desc: "मंत्र शक्ति व आत्मबल हेतु शताक्षरी गायत्री प्रयोग।",
+  },
+  {
+    title: "अपराजिता प्रयोग",
+    category: "prayog",
+    tag: "अपराजिता प्रयोग",
+    desc: "कार्यों में निरंतरता व रक्षा हेतु अपराजिता प्रयोग।",
+  },
+  {
+    title: "बगला अष्टक हवन",
+    category: "havan",
+    tag: "अष्टक हवन",
+    desc: "बगला अष्टक पाठ व आहुतियों के साथ हवन।",
+  },
+  {
+    title: "बगलामुखी बीज मंत्र जाप",
+    category: "puja",
+    tag: "बीज मंत्र जाप",
+    desc: "नाम व गोत्र से बगलामुखी बीज मंत्र जाप।",
+  },
+  {
+    title: "महाविशेष हवन",
+    category: "havan",
+    tag: "महाविशेष हवन",
+    desc: "शुल्क 1150 • 108 प्रकार की जड़ी बूटी द्वारा तंत्रोक्त हवन • समय 3 घंटा • दक्षिणा 11000।",
+  },
+  {
+    title: "राजनीति विजय प्राप्ति हवन",
+    category: "havan",
+    tag: "राजनीति विजय प्राप्ति हवन",
+    desc: "राजनीतिक क्षेत्र में सफलता हेतु विशेष हवन।",
+  },
+  {
+    title: "लक्ष्मी प्राप्ति हवन",
+    category: "havan",
+    tag: "लक्ष्मी प्राप्ति हवन",
+    desc: "धन व व्यापार वृद्धि हेतु लक्ष्मी प्राप्ति हवन।",
+  },
+  {
+    title: "पत्नी मनोरमा हवन",
+    category: "havan",
+    tag: "पत्नी मनोरमा हवन",
+    desc: "दांपत्य सुख व पारिवारिक सौहार्द हेतु हवन।",
+  },
+];
+
+const GALLERY_SLIDES = [
+  {
+    src: "/images/baglamukhi-maa-1.jpeg",
+    fallback: "/images/temple.webp",
+    title: "श्री माँ बगलामुखी पीताम्बरा देवी — दिव्य दर्शन",
+    caption: "जय माँ बगलामुखी • सर्व बाधा निवारण एवं विजय कृपा",
+  },
+  {
+    src: "/images/baglamukhi-maa-2.jpeg",
+    fallback: "/images/temple.webp",
+    title: "माँ बगलामुखी महाविद्या — पावन स्वरूप",
+    caption: "विप्र वाणी वैदिक गुरुकुल उज्जैन एवं नलखेड़ा सिद्धपीठ परंपरा",
+  },
+  {
+    src: "/images/deepak-puja.jpeg",
+    fallback: "/images/temple.webp",
+    title: "यह बगलामुखी ब्रह्मास्त्र प्रयोग है — दीपक एवं चौकी साधना",
+    caption: "प्रज्वलित दीपकों व संकल्पित चौकी के साथ बगलामुखी ब्रह्मास्त्र प्रयोग",
+  },
+  {
+    src: "/images/pavan-3.jpeg",
+    fallback: "/images/temple.webp",
+    title: "पंडित पवन शर्मा — पीतांबरी वस्त्र",
+    caption: "विप्र वाणी वैदिक गुरुकुल उज्जैन • सर्व बगलामुखी पूजा",
+  },
+  {
+    src: "/images/pavan-1.jpeg",
+    fallback: "/images/temple.webp",
+    title: "पंडित पवन शर्मा — मंदिर प्रांगण",
+    caption: "विक्रांत सरकार तंत्र पूजा परंपरा",
+  },
+];
+
+const REVIEWS = [
+  {
+    name: "राहुल शर्मा",
+    city: "उज्जैन",
+    puja: "21 प्रकार की जड़ी बूटी द्वारा तांत्रिक हवन",
+    comment:
+      "पंडित पवन शर्मा जी ने 1 घंटे का तांत्रिक हवन स्पष्ट विधि से संपन्न कराया। मार्गदर्शन अत्यंत सरल रहा।",
+  },
+  {
+    name: "पूजा जोशी",
+    city: "इंदौर",
+    puja: "बगलामुखी ब्रह्मास्त्र प्रयोग",
+    comment:
+      "बगलामुखी ब्रह्मास्त्र प्रयोग एवं पूजन व्यवस्थित रहा। WhatsApp से बुकिंग आसानी से हो गई।",
+  },
+  {
+    name: "मनीष पाटीदार",
+    city: "भोपाल",
+    puja: "विशेष हवन (31 जड़ी-बूटी)",
+    comment:
+      "विप्र वाणी वैदिक गुरुकुल उज्जैन की सेवा और समयपालन बहुत अच्छा लगा।",
+  },
+  {
+    name: "अमित दुबे",
+    city: "जयपुर",
+    puja: "सामान्य हवन (शुल्क हवन ₹500)",
+    comment:
+      "सामान्य हवन से लेकर विशेष संकल्प तक पंडित पवन शर्मा जी से स्पष्ट जानकारी मिली।",
+  },
+];
+
+export default function HomePage() {
+  const { t } = useLang();
+  const [selectedService, setSelectedService] = useState(HAVAN_CARDS[0].bookingLabel);
+  const [heroBroken, setHeroBroken] = useState(false);
+  const [templeBroken, setTempleBroken] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<"all" | "prayog" | "havan" | "puja">("all");
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [isSliderPaused, setIsSliderPaused] = useState(false);
+  const [slideBroken, setSlideBroken] = useState<Record<string, boolean>>({});
+  const [reviewIdx, setReviewIdx] = useState(0);
+  const [videoSrc, setVideoSrc] = useState("/videos/havan-video.mp4");
+  const [videoHidden, setVideoHidden] = useState(false);
+
+  useEffect(() => {
+    if (isSliderPaused) return;
+    const timer = setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % GALLERY_SLIDES.length);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [isSliderPaused]);
+
+  useEffect(() => {
+    const revTimer = setInterval(() => {
+      setReviewIdx((prev) => (prev + 1) % REVIEWS.length);
+    }, 4500);
+    return () => clearInterval(revTimer);
+  }, []);
+
+  const filteredPujas =
+    activeFilter === "all"
+      ? PUJA_LIST
+      : PUJA_LIST.filter((item) => item.category === activeFilter);
+
+  const currentSlide = GALLERY_SLIDES[slideIdx];
+  const currentSlideImg = slideBroken[currentSlide.src]
+    ? currentSlide.fallback
+    : currentSlide.src;
+
+  const selectAndScroll = (label: string) => {
+    setSelectedService(label);
+    document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const askWhatsApp = (label: string) => {
+    const text = `नमस्ते पंडित पवन शर्मा जी (विप्र वाणी वैदिक गुरुकुल उज्जैन), मुझे *${label}* के बारे में जानकारी व परामर्श चाहिए।`;
+    window.open(
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  const handleVideoError = () => {
+    if (videoSrc === "/videos/havan-video.mp4") {
+      setVideoSrc("/images/havan-video.mp4");
+    } else {
+      setVideoHidden(true);
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="space-y-4 overflow-x-hidden pb-14 md:pb-0">
+      <section className="relative bg-gradient-to-br from-[#240307] via-[#5c0b14] to-[#1a0204] text-white border-b-4 border-amber-500/80">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4 min-w-0">
+            <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold text-amber-300 bg-black/40 border border-amber-400/50 px-3.5 py-1.5 rounded-full shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+              <span>
+                {t(
+                  "विप्र वाणी वैदिक गुरुकुल उज्जैन • अनुभव: 2 वर्ष • माँ बगलामुखी सिद्धपीठ नलखेड़ा",
+                  "VIPRA VANI VEDIC GURUKUL UJJAIN • 2 YRS EXP • MAA BAGLAMUKHI SIDDHAPEETH NALKHEDA"
+                )}
+              </span>
+            </div>
+
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+              {t(
+                "पंडित पवन शर्मा — सर्व बगलामुखी एवं तंत्र पूजा",
+                "Pandit Pavan Sharma — Sarva Baglamukhi & Tantra Puja"
+              )}
+            </h1>
+
+            <p className="text-xs sm:text-base font-bold text-amber-300">
+              {t(
+                "सर्व बगलामुखी पूजा एवं विक्रांत सरकार तंत्र पूजा • अनुभव: 2 वर्ष",
+                "Sarva Baglamukhi Puja & Vikrant Sarkar Tantra Puja • Experience: 2 Years"
+              )}
+            </p>
+
+            <p className="text-xs sm:text-base text-amber-50/90 leading-relaxed max-w-2xl">
+              {t(
+                "बगलामुखी पूजा, बगलामुखी ब्रह्मास्त्र प्रयोग, बगलामुखी शताक्षरी गायत्री प्रयोग, अपराजिता प्रयोग, बगला अष्टक हवन, बीज मंत्र जाप, महाविशेष हवन, राजनीति विजय प्राप्ति हवन, लक्ष्मी प्राप्ति हवन, पत्नी मनोरमा हवन एवं जड़ी-बूटी तांत्रिक हवन सेवाएँ।",
+                "Baglamukhi Puja, Brahmastra Prayog, Shatakshari Gayatri Prayog, Aparajita Prayog, Bagla Ashtak Havan, Beej Mantra Jaap, Mahavishesh Havan, Rajniti Vijay Havan, Lakshmi Prapti Havan, Patni Manorama Havan, and herbal tantric havans."
+              )}
+            </p>
+
+            <div className="flex flex-wrap gap-2 text-[11px] font-bold text-amber-100/90 pt-0.5">
+              <span className="bg-white/10 border border-white/15 px-3 py-1 rounded-lg">
+                ✓ अनुभव: 2 वर्ष
+              </span>
+              <span className="bg-white/10 border border-white/15 px-3 py-1 rounded-lg">
+                ✓ 21 / 31 / 108 जड़ी-बूटी हवन
+              </span>
+              <span className="bg-white/10 border border-white/15 px-3 py-1 rounded-lg">
+                ✓ नाम व गोत्र से शास्त्रोक्त संकल्प
+              </span>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5 pt-2">
+              <a
+                href="#havan-shulk"
+                className="bg-gradient-to-r from-[#7c111d] to-[#a11727] hover:from-[#941524] hover:to-[#bd1b2e] border border-amber-300/60 text-white font-bold px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm shadow-lg hover:-translate-y-0.5 transition duration-200"
+              >
+                {t("हवन व दक्षिणा देखें >", "View Havans & Dakshina >")}
+              </a>
+              <a
+                href="#booking-form"
+                className="bg-white hover:bg-amber-50 text-[#1f1410] font-bold px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm shadow-lg hover:-translate-y-0.5 transition duration-200"
+              >
+                {t("सीधी WhatsApp बुकिंग", "Direct WhatsApp Booking")}
+              </a>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-black/40 hover:bg-black/65 border border-amber-300/40 text-amber-200 font-bold px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm hover:-translate-y-0.5 transition duration-200"
+              >
+                Instagram
+              </a>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 flex justify-center">
+            <div className="group bg-gradient-to-b from-[#fffdf9] to-[#f7ecda] text-[#1f1410] border-2 border-amber-400 rounded-3xl p-4 max-w-sm w-full text-center shadow-2xl hover:shadow-[0_24px_60px_rgba(245,158,11,0.28)] hover:-translate-y-1 transition duration-300">
+              <div className="overflow-hidden rounded-2xl border border-amber-300 relative">
+                <img
+                  src={heroBroken ? "/images/temple.webp" : "/images/pavan-3.jpeg"}
+                  alt="पंडित पवन शर्मा — पीले वस्त्र"
+                  onError={() => setHeroBroken(true)}
+                  className="w-full h-64 sm:h-80 object-cover object-top group-hover:scale-105 transition duration-500"
+                />
+                <span className="absolute bottom-2.5 left-2.5 right-2.5 bg-black/65 backdrop-blur-sm text-amber-200 text-[11px] font-bold py-1 px-2.5 rounded-lg">
+                  विप्र वाणी वैदिक गुरुकुल • उज्जैन
+                </span>
+              </div>
+              <p className="mt-3 text-base sm:text-lg font-extrabold text-[#6b0f1a]">
+                {t("पंडित पवन शर्मा", "Pandit Pavan Sharma")}
+              </p>
+              <p className="text-xs font-semibold text-stone-700">
+                {t(
+                  "अनुभव: 2 वर्ष • सर्व बगलामुखी एवं तंत्र पूजा",
+                  "2 Years Exp • Sarva Baglamukhi & Tantra Puja"
+                )}
+              </p>
+              <p className="text-xs font-bold text-amber-800 mt-1">
+                {PHONE_DISPLAY}
+              </p>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </section>
+
+      <section
+        id="havan-shulk"
+        className="max-w-7xl mx-auto px-3 sm:px-4 py-8 sm:py-10 space-y-6"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold text-amber-800">
+              {t(
+                "• हवन शुल्क, जड़ी-बूटी, समय व दक्षिणा •",
+                "• HAVAN FEE, HERBS, TIME & DAKSHINA •"
+              )}
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1f1410]">
+              {t("हवन विवरण एवं दक्षिणा", "Havan Details & Dakshina")}
+            </h2>
+          </div>
+          <Link
+            href="/puja"
+            className="text-xs sm:text-sm font-bold text-[#6b0f1a] hover:text-amber-800 underline underline-offset-4 transition"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+            {t("पूजा पेज खोलें →", "Open Puja Page →")}
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {HAVAN_CARDS.map((card) => (
+            <div
+              key={card.bookingLabel}
+              className="group bg-white border border-amber-300/90 hover:border-[#6b0f1a] rounded-2xl p-5 sm:p-6 flex flex-col justify-between shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition duration-300 space-y-4"
+            >
+              <div className="space-y-2.5">
+                <span className="inline-block text-[11px] font-bold bg-amber-100 group-hover:bg-[#6b0f1a] group-hover:text-white text-amber-900 px-3 py-0.5 rounded-full transition duration-300">
+                  {t(card.badgeHi, card.badgeEn)}
+                </span>
+                <h3 className="text-lg sm:text-xl font-extrabold text-[#1f1410]">
+                  {t(card.titleHi, card.titleEn)}
+                </h3>
+                <div className="bg-[#fbf7f0] border border-amber-200 rounded-xl p-3.5 space-y-1 text-xs sm:text-sm">
+                  <p className="font-extrabold text-[#6b0f1a] text-sm sm:text-base">
+                    {card.feeLine}
+                  </p>
+                  <p className="font-bold text-stone-800">{card.dakshinaLine}</p>
+                  <p className="font-bold text-amber-900">{card.timeLine}</p>
+                </div>
+                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                  {t(card.descHi, card.descEn)}
+                </p>
+              </div>
+
+              <div className="space-y-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => selectAndScroll(card.bookingLabel)}
+                  className="w-full bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-sm hover:shadow-md cursor-pointer transition duration-200"
+                >
+                  {t("बुकिंग चुनें", "Select for Booking")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => askWhatsApp(card.bookingLabel)}
+                  className="w-full border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold py-2 rounded-xl text-xs cursor-pointer transition duration-200"
+                >
+                  {t("WhatsApp परामर्श", "Ask on WhatsApp")}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="pt-4 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-lg sm:text-xl font-extrabold text-[#1f1410]">
+              {t("पूजा, प्रयोग एवं विशेष हवन सूची", "Puja, Prayog & Special Havan List")}
+            </h3>
+            <div className="flex flex-wrap gap-1.5 bg-[#fbf7f0] border border-amber-300 p-1 rounded-xl text-xs font-bold">
+              {[
+                { key: "all", label: "सभी (10)" },
+                { key: "prayog", label: "विशेष प्रयोग" },
+                { key: "havan", label: "विशेष हवन" },
+                { key: "puja", label: "पूजा व जाप" },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() =>
+                    setActiveFilter(tab.key as "all" | "prayog" | "havan" | "puja")
+                  }
+                  className={`px-3 py-1.5 rounded-lg cursor-pointer transition duration-200 ${
+                    activeFilter === tab.key
+                      ? "bg-[#6b0f1a] text-white shadow-sm"
+                      : "text-stone-700 hover:text-[#6b0f1a]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+            {filteredPujas.map((item) => (
+              <div
+                key={item.title}
+                className="group bg-white border border-amber-300/80 hover:border-[#6b0f1a] rounded-2xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 flex flex-col justify-between space-y-3"
+              >
+                <div className="space-y-1.5">
+                  <span className="inline-block text-[10px] font-bold bg-amber-100 group-hover:bg-amber-200 text-amber-900 px-2.5 py-0.5 rounded-full transition">
+                    {item.tag}
+                  </span>
+                  <h4 className="text-base font-extrabold text-[#1f1410]">
+                    {item.title}
+                  </h4>
+                  <p className="text-xs text-stone-600 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => selectAndScroll(item.title)}
+                  className="w-full bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2 rounded-xl text-xs cursor-pointer transition duration-200"
+                >
+                  {t("बुक करें", "Book Now")}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-white/85 border-y border-amber-200 py-10 px-3 sm:px-4 space-y-8">
+        <div className="max-w-7xl mx-auto bg-white border border-amber-300 rounded-3xl p-4 sm:p-8 shadow-sm hover:shadow-xl transition duration-300 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-5 group overflow-hidden rounded-2xl border border-amber-300">
+            <img
+              src={templeBroken ? "/images/logo.webp" : "/images/temple.webp"}
+              alt="श्री बगलामुखी मंदिर नलखेड़ा"
+              onError={() => setTempleBroken(true)}
+              className="w-full h-60 sm:h-72 object-cover group-hover:scale-105 transition duration-500"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
+          <div className="lg:col-span-7 space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-amber-800">
+                {t("• मंदिर परिचय •", "• MANDIR OVERVIEW •")}
+              </span>
+              <Link
+                href="/mandir"
+                className="text-xs font-bold text-[#6b0f1a] hover:text-amber-800 underline"
+              >
+                {t("पूरा मंदिर पेज खोलें →", "Open Full Mandir Page →")}
+              </Link>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1f1410]">
+              {t(
+                "शासकीय माँ बगलामुखी सिद्धपीठ — नलखेड़ा धाम (आगर-मालवा, म.प्र.)",
+                "Shaskiya Maa Baglamukhi Siddhapeeth — Nalkheda Dham (Agar-Malwa, M.P.)"
+              )}
+            </h2>
+            <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
+              {t(
+                "माँ बगलामुखी माता का यह दिव्य सिद्धपीठ मध्य प्रदेश के आगर-मालवा जिले के नलखेड़ा में पावन लखुन्दर नदी के तट पर स्थित है। पंडित पवन शर्मा जी (विप्र वाणी वैदिक गुरुकुल उज्जैन • अनुभव: 2 वर्ष) के मार्गदर्शन में सर्व बगलामुखी पूजा, ब्रह्मास्त्र प्रयोग, शताक्षरी गायत्री प्रयोग, अपराजिता प्रयोग एवं जड़ी-बूटी तांत्रिक हवन संपन्न किए जाते हैं।",
+                "This sacred Siddhapeeth of Maa Baglamukhi is situated on the banks of Lakhundar River in Nalkheda, Agar-Malwa (M.P.). Under Pandit Pavan Sharma (Vipra Vani Vedic Gurukul Ujjain • 2 Years Exp), Sarva Baglamukhi Puja, Brahmastra Prayog, and herbal tantric havans are performed."
+              )}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs pt-1">
+              <div className="bg-[#fbf7f0] border border-amber-200 rounded-xl p-3">
+                <p className="text-stone-500">मंगला आरती</p>
+                <p className="font-extrabold text-[#6b0f1a]">प्रातः 06:00 बजे</p>
+              </div>
+              <div className="bg-[#fbf7f0] border border-amber-200 rounded-xl p-3">
+                <p className="text-stone-500">संध्या महाआरती</p>
+                <p className="font-extrabold text-[#6b0f1a]">सायं 07:30 बजे</p>
+              </div>
+              <div className="bg-[#fbf7f0] border border-amber-200 rounded-xl p-3">
+                <p className="text-stone-500">मंदिर स्थान</p>
+                <p className="font-extrabold text-[#6b0f1a]">नलखेड़ा (आगर-मालवा)</p>
+              </div>
+            </div>
+          </div>
         </div>
-      </main>
+
+        <div className="max-w-7xl mx-auto space-y-6">
+          <div className="bg-white border border-amber-300 rounded-3xl p-5 sm:p-7 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-amber-800">
+                  {t("• पंडित परिचय •", "• PANDIT PROFILE •")}
+                </span>
+                <span className="text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-full">
+                  {t("अनुभव: 2 वर्ष", "Experience: 2 Years")}
+                </span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-extrabold text-[#1f1410]">
+                {t(
+                  "पंडित पवन शर्मा — विप्र वाणी वैदिक गुरुकुल, उज्जैन",
+                  "Pandit Pavan Sharma — Vipra Vani Vedic Gurukul, Ujjain"
+                )}
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-700 leading-relaxed max-w-3xl">
+                {t(
+                  "अनुभव: 2 वर्ष • सर्व बगलामुखी पूजा एवं विक्रांत सरकार तंत्र पूजा, बगलामुखी ब्रह्मास्त्र प्रयोग, शताक्षरी गायत्री प्रयोग, अपराजिता प्रयोग एवं जड़ी-बूटी तांत्रिक हवन विशेषज्ञ।",
+                  "2 Years Experience • Specialist in Sarva Baglamukhi Puja, Vikrant Sarkar Tantra Puja, Brahmastra Prayog, and herbal tantric havans."
+                )}
+              </p>
+            </div>
+            <Link
+              href="/about"
+              className="shrink-0 bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition"
+            >
+              {t("पंडित परिचय पेज →", "Open Pandit Profile →")}
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {REVIEWS.map((rev, idx) => (
+              <div
+                key={rev.name}
+                onClick={() => setReviewIdx(idx)}
+                className={`cursor-pointer bg-white rounded-2xl p-5 transition duration-300 space-y-2.5 border ${
+                  reviewIdx === idx
+                    ? "border-[#6b0f1a] ring-2 ring-amber-400/50 shadow-lg -translate-y-1"
+                    : "border-amber-200 hover:border-amber-400 shadow-sm hover:shadow-md"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold bg-amber-50 border border-amber-200 text-amber-900 px-2.5 py-0.5 rounded-full">
+                    {rev.puja}
+                  </span>
+                  <span className="text-amber-500 text-xs shrink-0">★★★★★</span>
+                </div>
+                <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
+                  “{rev.comment}”
+                </p>
+                <p className="text-xs font-bold text-[#1f1410] pt-1">
+                  {rev.name} • {rev.city}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-3 sm:px-4 py-10 space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold text-amber-800">
+              {t("• ऑटो स्लाइडर गैलरी व वीडियो •", "• AUTO SLIDER GALLERY & VIDEO •")}
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1f1410]">
+              {t("दीपक साधना व अनुष्ठान गैलरी", "Deepak Sadhana & Anushthan Gallery")}
+            </h2>
+          </div>
+          <Link
+            href="/gallery"
+            className="text-xs sm:text-sm font-bold text-[#6b0f1a] hover:text-amber-800 underline underline-offset-4 transition"
+          >
+            {t("पूरी गैलरी खोलें →", "Open Full Gallery →")}
+          </Link>
+        </div>
+
+        <div
+          onMouseEnter={() => setIsSliderPaused(true)}
+          onMouseLeave={() => setIsSliderPaused(false)}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-white border border-amber-300 rounded-3xl p-4 sm:p-6 shadow-sm hover:shadow-xl transition duration-300"
+        >
+          <div className="lg:col-span-7 space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full">
+                  स्लाइडर ({slideIdx + 1} / {GALLERY_SLIDES.length})
+                </span>
+                <span className="text-[11px] font-semibold text-stone-500">
+                  {isSliderPaused ? "⏸ रुका हुआ" : "▶ ऑटो स्लाइड"}
+                </span>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSlideIdx((prev) =>
+                      prev === 0 ? GALLERY_SLIDES.length - 1 : prev - 1
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs cursor-pointer transition"
+                >
+                  ← पिछला
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSlideIdx((prev) =>
+                      prev === GALLERY_SLIDES.length - 1 ? 0 : prev + 1
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs cursor-pointer transition"
+                >
+                  अगला →
+                </button>
+              </div>
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-amber-200 group">
+              <img
+                src={currentSlideImg}
+                alt={currentSlide.title}
+                onError={() =>
+                  setSlideBroken((prev) => ({ ...prev, [currentSlide.src]: true }))
+                }
+                className="w-full h-64 sm:h-96 object-cover object-top group-hover:scale-105 transition duration-500"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base sm:text-lg font-extrabold text-[#1f1410]">
+                  {currentSlide.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-stone-600">
+                  {currentSlide.caption}
+                </p>
+              </div>
+              <div className="flex gap-1.5">
+                {GALLERY_SLIDES.map((s, idx) => (
+                  <button
+                    key={s.src}
+                    type="button"
+                    aria-label={`Slide ${idx + 1}`}
+                    onClick={() => setSlideIdx(idx)}
+                    className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                      idx === slideIdx ? "w-6 bg-[#6b0f1a]" : "w-2.5 bg-amber-300"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 space-y-3 min-w-0">
+            <h3 className="text-base font-extrabold text-[#1f1410]">
+              {t("अनुष्ठान वीडियो झलक", "Anushthan Video")}
+            </h3>
+            {!videoHidden ? (
+              <video
+                src={videoSrc}
+                controls
+                playsInline
+                preload="metadata"
+                onError={handleVideoError}
+                className="w-full h-64 sm:h-96 rounded-2xl bg-black object-cover"
+              />
+            ) : (
+              <div className="h-64 rounded-2xl bg-[#fbf7f0] border border-amber-200 flex items-center justify-center text-xs text-stone-600 p-4 text-center">
+                वीडियो फ़ाइल जोड़ने पर यहाँ चलेगी।
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-3 sm:px-4 pb-4">
+        <div className="bg-white border border-amber-300 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-1 text-xs sm:text-sm text-stone-800 min-w-0">
+            <p className="text-xs font-bold text-amber-800">• संपर्क विवरण •</p>
+            <h3 className="text-lg sm:text-xl font-extrabold text-[#1f1410]">
+              पंडित पवन शर्मा — विप्र वाणी वैदिक गुरुकुल, उज्जैन • माँ बगलामुखी सिद्धपीठ, नलखेड़ा
+            </h3>
+            <p className="break-words">
+              <strong>मोबाइल / WhatsApp:</strong> {PHONE_DISPLAY} •{" "}
+              <strong>ईमेल:</strong> {EMAIL_DISPLAY}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5 shrink-0">
+            <Link
+              href="/contact"
+              className="bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition"
+            >
+              संपर्क पेज खोलें →
+            </Link>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border border-amber-300 hover:bg-amber-50 text-[#1f1410] font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition"
+            >
+              Instagram (@pavan_sharma0002)
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <BookingForm selectedService={selectedService} />
     </div>
   );
 }
