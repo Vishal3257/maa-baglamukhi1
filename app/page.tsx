@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLang } from "@/components/LanguageProvider";
 import BookingForm from "@/components/BookingForm";
@@ -253,6 +253,8 @@ export default function HomePage() {
   const [videoSrc, setVideoSrc] = useState("/videos/havan-video.mp4");
   const [videoHidden, setVideoHidden] = useState(false);
 
+  const touchStartX = useRef<number | null>(null);
+
   useEffect(() => {
     const heroTimer = setInterval(() => {
       setHeroIdx((prev) => (prev + 1) % HIGHLIGHT_ROTATION.length);
@@ -286,6 +288,32 @@ export default function HomePage() {
     : currentSlide.src;
   const templeImgSrc = templeBroken ? "/images/logo.webp" : "/images/temple.webp";
   const progressPercent = ((slideIdx + 1) / GALLERY_SLIDES.length) * 100;
+
+  const goPrevSlide = () => {
+    setSlideIdx((prev) => (prev === 0 ? GALLERY_SLIDES.length - 1 : prev - 1));
+  };
+
+  const goNextSlide = () => {
+    setSlideIdx((prev) => (prev === GALLERY_SLIDES.length - 1 ? 0 : prev + 1));
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const diff = touchStartX.current - endX;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) {
+        goNextSlide();
+      } else {
+        goPrevSlide();
+      }
+    }
+    touchStartX.current = null;
+  };
 
   const selectAndScroll = (label: string) => {
     setSelectedService(label);
@@ -384,7 +412,6 @@ export default function HomePage() {
               )}
             </h1>
 
-            {/* Dynamic Rotating Highlight Pill */}
             <div className="bg-white/10 border border-amber-300/35 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
               <span className="text-xs sm:text-sm font-bold text-amber-200 truncate">
                 ✦ {HIGHLIGHT_ROTATION[heroIdx]}
@@ -401,7 +428,6 @@ export default function HomePage() {
               )}
             </p>
 
-            {/* Quick Sankalp Chips */}
             <div className="space-y-1.5 pt-0.5">
               <p className="text-[11px] font-bold text-amber-200/90">
                 {t(
@@ -415,7 +441,7 @@ export default function HomePage() {
                     key={chip.label}
                     type="button"
                     onClick={() => applyChipAndScroll(chip.note)}
-                    className="min-h-[36px] bg-white/10 hover:bg-amber-400 hover:text-[#1f1410] border border-amber-300/35 text-amber-100 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold transition cursor-pointer"
+                    className="min-h-[36px] bg-white/10 hover:bg-amber-400 active:scale-95 hover:text-[#1f1410] border border-amber-300/35 text-amber-100 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold transition cursor-pointer"
                   >
                     + {chip.label}
                   </button>
@@ -426,20 +452,20 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-2.5 pt-2">
               <a
                 href="#havan-shulk"
-                className="min-h-[42px] inline-flex items-center bg-gradient-to-r from-[#7c111d] to-[#a11727] hover:from-[#941524] hover:to-[#bd1b2e] border border-amber-300/60 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg hover:-translate-y-0.5 transition duration-200"
+                className="min-h-[42px] inline-flex items-center bg-gradient-to-r from-[#7c111d] to-[#a11727] hover:from-[#941524] hover:to-[#bd1b2e] border border-amber-300/60 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg hover:-translate-y-0.5 active:scale-[0.98] transition duration-200"
               >
                 {t("हवन व दक्षिणा देखें >", "View Havans & Dakshina >")}
               </a>
               <a
                 href="#booking-form"
-                className="min-h-[42px] inline-flex items-center bg-white hover:bg-amber-50 text-[#1f1410] font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg hover:-translate-y-0.5 transition duration-200"
+                className="min-h-[42px] inline-flex items-center bg-white hover:bg-amber-50 text-[#1f1410] font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg hover:-translate-y-0.5 active:scale-[0.98] transition duration-200"
               >
                 {t("सीधी WhatsApp बुकिंग", "Direct WhatsApp Booking")}
               </a>
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="min-h-[42px] inline-flex items-center bg-black/40 hover:bg-black/65 border border-amber-300/40 text-amber-200 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm hover:-translate-y-0.5 transition duration-200 cursor-pointer"
+                className="min-h-[42px] inline-flex items-center bg-black/40 hover:bg-black/65 border border-amber-300/40 text-amber-200 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm hover:-translate-y-0.5 active:scale-[0.98] transition duration-200 cursor-pointer"
               >
                 {copiedLink ? "✓ लिंक कॉपी हो गया" : "लिंक कॉपी करें"}
               </button>
@@ -462,7 +488,7 @@ export default function HomePage() {
                   src={heroBroken ? "/images/temple.webp" : "/images/pavan-3.jpeg"}
                   alt="पंडित पवन शर्मा — पीले वस्त्र"
                   onError={() => setHeroBroken(true)}
-                  className="w-full h-64 sm:h-80 object-cover object-top group-hover:scale-105 transition duration-500"
+                  className="w-full h-56 sm:h-80 object-cover object-top group-hover:scale-105 transition duration-500"
                 />
                 <span className="absolute bottom-2.5 left-2.5 right-2.5 bg-black/65 backdrop-blur-sm text-amber-200 text-[11px] font-bold py-1 px-2.5 rounded-lg">
                   विप्र वाणी वैदिक गुरुकुल • उज्जैन (बड़ा देखें)
@@ -482,6 +508,42 @@ export default function HomePage() {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 3-Step Visual Booking Strip */}
+      <section className="max-w-7xl mx-auto px-3 sm:px-4 pt-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            {
+              step: "STEP 01",
+              title: "पूजा / हवन चुनें",
+              desc: "अपनी आवश्यकता अनुसार हवन, प्रयोग या पूजा कार्ड चुनें।",
+            },
+            {
+              step: "STEP 02",
+              title: "नाम व गोत्र भरें",
+              desc: "संकल्प के लिए पूरा नाम, गोत्र व संभावित तिथि लिखें।",
+            },
+            {
+              step: "STEP 03",
+              title: "WhatsApp संकल्प भेजें",
+              desc: "सीधे पंडित पवन शर्मा जी को बुकिंग विवरण भेजें।",
+            },
+          ].map((item) => (
+            <div
+              key={item.step}
+              className="bg-white border border-amber-200 hover:border-amber-400 rounded-2xl p-3.5 sm:p-4 shadow-sm hover:shadow-md transition"
+            >
+              <span className="text-[10px] font-extrabold text-[#6b0f1a] bg-amber-100 px-2.5 py-0.5 rounded-full">
+                {item.step}
+              </span>
+              <p className="text-sm font-extrabold text-[#1f1410] mt-1.5">
+                {item.title}
+              </p>
+              <p className="text-xs text-stone-600 mt-0.5">{item.desc}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -540,48 +602,68 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {HAVAN_CARDS.map((card) => (
-            <div
-              key={card.bookingLabel}
-              className="group bg-white border border-amber-300/90 hover:border-[#6b0f1a] rounded-2xl p-5 sm:p-6 flex flex-col justify-between shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition duration-300 space-y-4"
-            >
-              <div className="space-y-2.5">
-                <span className="inline-block text-[11px] font-bold bg-amber-100 group-hover:bg-[#6b0f1a] group-hover:text-white text-amber-900 px-3 py-0.5 rounded-full transition duration-300">
-                  {t(card.badgeHi, card.badgeEn)}
-                </span>
-                <h3 className="text-lg sm:text-xl font-extrabold text-[#1f1410]">
-                  {t(card.titleHi, card.titleEn)}
-                </h3>
-                <div className="bg-[#fbf7f0] border border-amber-200 rounded-xl p-3.5 space-y-1 text-xs sm:text-sm">
-                  <p className="font-extrabold text-[#6b0f1a] text-sm sm:text-base">
-                    {card.feeLine}
+          {HAVAN_CARDS.map((card) => {
+            const isSelected = selectedService === card.bookingLabel;
+            return (
+              <div
+                key={card.bookingLabel}
+                onClick={() => setSelectedService(card.bookingLabel)}
+                className={`group bg-white rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition duration-300 space-y-4 cursor-pointer active:scale-[0.99] border ${
+                  isSelected
+                    ? "border-[#6b0f1a] ring-2 ring-amber-400/60 shadow-xl -translate-y-1"
+                    : "border-amber-300/90 hover:border-[#6b0f1a] shadow-sm hover:shadow-xl hover:-translate-y-1.5"
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-block text-[11px] font-bold bg-amber-100 group-hover:bg-[#6b0f1a] group-hover:text-white text-amber-900 px-3 py-0.5 rounded-full transition duration-300">
+                      {t(card.badgeHi, card.badgeEn)}
+                    </span>
+                    {isSelected && (
+                      <span className="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                        चयनित ✓
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-extrabold text-[#1f1410]">
+                    {t(card.titleHi, card.titleEn)}
+                  </h3>
+                  <div className="bg-[#fbf7f0] border border-amber-200 rounded-xl p-3.5 space-y-1 text-xs sm:text-sm">
+                    <p className="font-extrabold text-[#6b0f1a] text-sm sm:text-base">
+                      {card.feeLine}
+                    </p>
+                    <p className="font-bold text-stone-800">
+                      {card.dakshinaLine}
+                    </p>
+                    <p className="font-bold text-amber-900">{card.timeLine}</p>
+                  </div>
+                  <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                    {t(card.descHi, card.descEn)}
                   </p>
-                  <p className="font-bold text-stone-800">{card.dakshinaLine}</p>
-                  <p className="font-bold text-amber-900">{card.timeLine}</p>
                 </div>
-                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  {t(card.descHi, card.descEn)}
-                </p>
-              </div>
 
-              <div className="space-y-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => selectAndScroll(card.bookingLabel)}
-                  className="w-full min-h-[42px] bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-sm hover:shadow-md cursor-pointer transition duration-200"
+                <div
+                  className="space-y-2 pt-2"
+                  onClick={(e) => e.stopPropagation()}
                 >
-                  {t("बुकिंग चुनें", "Select for Booking")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => askWhatsApp(card.bookingLabel)}
-                  className="w-full min-h-[40px] border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold py-2 rounded-xl text-xs cursor-pointer transition duration-200"
-                >
-                  {t("WhatsApp परामर्श", "Ask on WhatsApp")}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => selectAndScroll(card.bookingLabel)}
+                    className="w-full min-h-[42px] bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-sm hover:shadow-md cursor-pointer transition duration-200"
+                  >
+                    {t("बुकिंग चुनें", "Select for Booking")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => askWhatsApp(card.bookingLabel)}
+                    className="w-full min-h-[40px] border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold py-2 rounded-xl text-xs cursor-pointer transition duration-200"
+                  >
+                    {t("WhatsApp परामर्श", "Ask on WhatsApp")}
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="pt-4 space-y-4">
@@ -623,7 +705,7 @@ export default function HomePage() {
             {filteredPujas.map((item) => (
               <div
                 key={item.title}
-                className="group bg-white border border-amber-300/80 hover:border-[#6b0f1a] rounded-2xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 flex flex-col justify-between space-y-3"
+                className="group bg-white border border-amber-300/80 hover:border-[#6b0f1a] rounded-2xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 active:scale-[0.99] transition duration-300 flex flex-col justify-between space-y-3"
               >
                 <div className="space-y-1.5">
                   <span className="inline-block text-[10px] font-bold bg-amber-100 group-hover:bg-amber-200 text-amber-900 px-2.5 py-0.5 rounded-full transition">
@@ -667,7 +749,7 @@ export default function HomePage() {
                 src={templeImgSrc}
                 alt="श्री बगलामुखी मंदिर नलखेड़ा"
                 onError={() => setTempleBroken(true)}
-                className="w-full h-60 sm:h-72 object-cover group-hover:scale-105 transition duration-500"
+                className="w-full h-56 sm:h-72 object-cover group-hover:scale-105 transition duration-500"
               />
             </button>
           </div>
@@ -775,14 +857,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. GALLERY SLIDER + PROGRESS BAR + VIDEO */}
+      {/* 4. TOUCH-SWIPE + AUTO-PLAY GALLERY SLIDER + VIDEO */}
       <section className="max-w-7xl mx-auto px-3 sm:px-4 py-10 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-bold text-amber-800">
               {t(
-                "• ऑटो स्लाइडर गैलरी व वीडियो •",
-                "• AUTO SLIDER GALLERY & VIDEO •"
+                "• स्वाइप व ऑटो स्लाइडर गैलरी •",
+                "• SWIPE & AUTO SLIDER GALLERY •"
               )}
             </p>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1f1410]">
@@ -803,6 +885,8 @@ export default function HomePage() {
         <div
           onMouseEnter={() => setIsSliderPaused(true)}
           onMouseLeave={() => setIsSliderPaused(false)}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
           className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-white border border-amber-300 rounded-3xl p-4 sm:p-6 shadow-sm hover:shadow-xl transition duration-300"
         >
           <div className="lg:col-span-7 space-y-3 min-w-0">
@@ -814,7 +898,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setIsSliderPaused((prev) => !prev)}
-                  className="text-[11px] font-bold bg-[#fbf7f0] border border-amber-300 text-stone-700 px-2.5 py-1 rounded-full cursor-pointer"
+                  className="min-h-[34px] text-[11px] font-bold bg-[#fbf7f0] border border-amber-300 text-stone-700 px-2.5 py-1 rounded-full cursor-pointer"
                 >
                   {isSliderPaused ? "▶ चलाएँ" : "⏸ रोकें"}
                 </button>
@@ -822,23 +906,15 @@ export default function HomePage() {
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={() =>
-                    setSlideIdx((prev) =>
-                      prev === 0 ? GALLERY_SLIDES.length - 1 : prev - 1
-                    )
-                  }
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs cursor-pointer transition"
+                  onClick={goPrevSlide}
+                  className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs cursor-pointer transition"
                 >
                   ← पिछला
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    setSlideIdx((prev) =>
-                      prev === GALLERY_SLIDES.length - 1 ? 0 : prev + 1
-                    )
-                  }
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs cursor-pointer transition"
+                  onClick={goNextSlide}
+                  className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs cursor-pointer transition"
                 >
                   अगला →
                 </button>
@@ -861,11 +937,10 @@ export default function HomePage() {
                 onError={() =>
                   setSlideBroken((prev) => ({ ...prev, [currentSlide.src]: true }))
                 }
-                className="w-full h-64 sm:h-96 object-cover object-top group-hover:scale-105 transition duration-500"
+                className="w-full h-56 sm:h-96 object-cover object-top group-hover:scale-105 transition duration-500"
               />
             </button>
 
-            {/* Slider Progress Bar */}
             <div className="w-full h-1.5 bg-amber-100 rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-[#6b0f1a] to-amber-500 transition-all duration-300"
@@ -879,7 +954,7 @@ export default function HomePage() {
                   {currentSlide.title}
                 </h3>
                 <p className="text-xs sm:text-sm text-stone-600">
-                  {currentSlide.caption}
+                  {currentSlide.caption} • मोबाइल पर स्वाइप भी कर सकते हैं
                 </p>
               </div>
               <div className="flex gap-1.5">
@@ -909,10 +984,10 @@ export default function HomePage() {
                 playsInline
                 preload="metadata"
                 onError={handleVideoError}
-                className="w-full h-64 sm:h-96 rounded-2xl bg-black object-cover"
+                className="w-full h-56 sm:h-96 rounded-2xl bg-black object-cover"
               />
             ) : (
-              <div className="h-64 rounded-2xl bg-[#fbf7f0] border border-amber-200 flex items-center justify-center text-xs text-stone-600 p-4 text-center">
+              <div className="h-56 rounded-2xl bg-[#fbf7f0] border border-amber-200 flex items-center justify-center text-xs text-stone-600 p-4 text-center">
                 वीडियो फ़ाइल जोड़ने पर यहाँ चलेगी।
               </div>
             )}
@@ -933,7 +1008,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full min-h-[40px] flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-extrabold text-[#1f1410] cursor-pointer"
+                  className="w-full min-h-[42px] flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-extrabold text-[#1f1410] cursor-pointer"
                 >
                   <span>{faq.q}</span>
                   <span className="text-[#6b0f1a] text-base shrink-0">

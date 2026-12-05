@@ -45,9 +45,9 @@ const CHAPTERS = [
     id: "sadhana",
     tab: "४. साधना व हवन",
     badge: "अध्याय 04",
-    title: "विशेष साधना, प्रयोग एवं तांत्रिक हवन",
+    title: "विशेष साधना, प्रयोग एवं हवन",
     body1:
-      "यहाँ संपन्न होने वाला बगलामुखी महाहवन (अग्नि अनुष्ठान) अत्यंत प्रभावशाली माना जाता है। पंडित पवन शर्मा जी (विप्र वाणी वैदिक गुरुकुल उज्जैन) के मार्गदर्शन में बगलामुखी पूजा, ब्रह्मास्त्र प्रयोग, शताक्षरी गायत्री प्रयोग, अपराजिता प्रयोग, बगला अष्टक हवन एवं जड़ी-बूटी तांत्रिक हवन संपन्न होते हैं।",
+      "यहाँ संपन्न होने वाला बगलामुखी महाहवन (अग्नि अनुष्ठान) अत्यंत प्रभावशाली माना जाता है। पंडित पवन शर्मा जी (विप्र वाणी वैदिक गुरुकुल उज्जैन • अनुभव: 2 वर्ष) के मार्गदर्शन में बगलामुखी पूजा, ब्रह्मास्त्र प्रयोग, शताक्षरी गायत्री प्रयोग, अपराजिता प्रयोग, बगला अष्टक हवन एवं जड़ी-बूटी हवन संपन्न होते हैं।",
     body2:
       "श्रद्धालु शत्रु बाधा निवारण, न्यायालयीन विजय, राजनीति विजय, व्यापार समृद्धि व मनोकामना पूर्ति हेतु अनुष्ठान कराते हैं।",
   },
@@ -66,11 +66,43 @@ const CHAPTERS = [
 export default function MandirPage() {
   const { t } = useLang();
   const [activeChapter, setActiveChapter] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const chapter = CHAPTERS[activeChapter];
 
   return (
-    <div className="overflow-x-hidden">
-      {/* Banner */}
+    <div className="overflow-x-hidden pb-16 md:pb-0">
+      {lightboxOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxOpen(false)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#1b0c09] border border-amber-400/60 rounded-2xl max-w-3xl w-full p-3 sm:p-4 space-y-3 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-2 text-white">
+              <p className="text-xs sm:text-sm font-extrabold text-amber-200 truncate">
+                श्री माँ बगलामुखी मंदिर — नलखेड़ा धाम
+              </p>
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(false)}
+                className="min-h-[36px] px-3 py-1 rounded-lg bg-[#6b0f1a] hover:bg-[#8f1624] text-white text-xs font-bold cursor-pointer"
+              >
+                ✕ बंद करें
+              </button>
+            </div>
+            <img
+              src="/images/temple.webp"
+              alt="श्री माँ बगलामुखी मंदिर नलखेड़ा"
+              className="w-full max-h-[75vh] object-contain rounded-xl bg-black"
+            />
+          </div>
+        </div>
+      )}
+
       <section className="bg-gradient-to-br from-[#2d0509] via-[#580c14] to-[#240306] text-white border-b-4 border-amber-500/80 py-8 sm:py-10 px-3 sm:px-4">
         <div className="max-w-7xl mx-auto text-center space-y-2">
           <p className="text-[11px] sm:text-xs font-bold text-amber-300 tracking-wide">
@@ -89,14 +121,19 @@ export default function MandirPage() {
       </section>
 
       <section className="max-w-7xl mx-auto px-3 sm:px-4 py-8 sm:py-10 space-y-8">
-        {/* Mandir Photo + Overview */}
         <div className="bg-white border border-amber-300 rounded-3xl p-4 sm:p-8 shadow-sm hover:shadow-xl transition duration-300 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           <div className="lg:col-span-5 group overflow-hidden rounded-2xl border-2 border-amber-300">
-            <img
-              src="/images/temple.webp"
-              alt="श्री बगलामुखी मंदिर नलखेड़ा"
-              className="w-full h-64 sm:h-80 object-cover group-hover:scale-105 transition duration-500"
-            />
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(true)}
+              className="block w-full cursor-pointer"
+            >
+              <img
+                src="/images/temple.webp"
+                alt="श्री माँ बगलामुखी मंदिर नलखेड़ा"
+                className="w-full h-56 sm:h-80 object-cover group-hover:scale-105 transition duration-500"
+              />
+            </button>
           </div>
 
           <div className="lg:col-span-7 space-y-4 min-w-0">
@@ -133,7 +170,6 @@ export default function MandirPage() {
           </div>
         </div>
 
-        {/* Darshan & Aarti Timings */}
         <div className="bg-white border border-amber-300 rounded-3xl p-4 sm:p-8 shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -150,7 +186,7 @@ export default function MandirPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-[#fbf7f0] hover:bg-amber-50/70 border border-amber-200 hover:border-amber-400 rounded-2xl p-4 sm:p-5 space-y-1 hover:-translate-y-0.5 transition duration-200">
+            <div className="bg-[#fbf7f0] hover:bg-amber-50/70 border border-amber-200 hover:border-amber-400 rounded-2xl p-4 sm:p-5 space-y-1 transition duration-200">
               <p className="text-xs font-bold text-amber-800">☀ मंगला आरती</p>
               <p className="text-xl sm:text-2xl font-extrabold text-[#6b0f1a]">
                 प्रातः 06:00 बजे
@@ -160,7 +196,7 @@ export default function MandirPage() {
               </p>
             </div>
 
-            <div className="bg-[#fbf7f0] hover:bg-amber-50/70 border border-amber-200 hover:border-amber-400 rounded-2xl p-4 sm:p-5 space-y-1 hover:-translate-y-0.5 transition duration-200">
+            <div className="bg-[#fbf7f0] hover:bg-amber-50/70 border border-amber-200 hover:border-amber-400 rounded-2xl p-4 sm:p-5 space-y-1 transition duration-200">
               <p className="text-xs font-bold text-amber-800">☾ संध्या महाआरती</p>
               <p className="text-xl sm:text-2xl font-extrabold text-[#6b0f1a]">
                 सायं 07:30 बजे
@@ -198,7 +234,7 @@ export default function MandirPage() {
                   आरती समय को छोड़कर संपूर्ण दिवस
                 </p>
                 <p className="text-xs text-stone-600">
-                  विशेष मनोकामना एवं तांत्रिक-वैदिक हवन दिनभर विधिवत संपन्न होते हैं।
+                  विशेष मनोकामना एवं हवन दिनभर विधिवत संपन्न होते हैं।
                 </p>
               </div>
               <span className="self-start sm:self-center text-[11px] font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full">
@@ -225,7 +261,6 @@ export default function MandirPage() {
           </div>
         </div>
 
-        {/* 5 Chapters + Quick Facts (एक नज़र में — नलखेड़ा धाम) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 bg-white border border-amber-300 rounded-3xl p-4 sm:p-7 shadow-sm space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -243,7 +278,7 @@ export default function MandirPage() {
                   key={ch.id}
                   type="button"
                   onClick={() => setActiveChapter(idx)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition duration-200 ${
+                  className={`min-h-[38px] px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition duration-200 ${
                     activeChapter === idx
                       ? "bg-[#6b0f1a] text-white border-[#6b0f1a] shadow-sm"
                       : "bg-[#fbf7f0] hover:bg-amber-100 text-stone-700 border-amber-300"
@@ -270,7 +305,6 @@ export default function MandirPage() {
             </div>
           </div>
 
-          {/* Right Quick Facts Card: एक नज़र में (Nalkheda Dham) */}
           <div className="lg:col-span-4 bg-white border-2 border-amber-300 rounded-3xl p-5 shadow-sm hover:shadow-lg transition duration-300 space-y-4">
             <div className="flex items-center justify-between border-b border-amber-200 pb-3">
               <div>
@@ -286,7 +320,7 @@ export default function MandirPage() {
               <div className="py-2.5 flex justify-between gap-3">
                 <span className="text-stone-500">स्थान</span>
                 <span className="font-bold text-right text-[#1f1410]">
-                  शासकीय माँ बगलामुखी सिद्धपीठ, नलखेड़ा, जिला - आगर मालवा (म.प्र.) - 465445
+                  माँ बगलामुखी सिद्धपीठ, नलखेड़ा, जिला - आगर मालवा (म.प्र.) - 465445
                 </span>
               </div>
               <div className="py-2.5 flex justify-between gap-3">
@@ -329,7 +363,7 @@ export default function MandirPage() {
 
             <div className="bg-[#fbf7f0] border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
               <p className="text-xs font-bold text-[#1f1410]">
-                दर्शन व अनुष्ठान परामर्श • पंडित पवन शर्मा
+                दर्शन व अनुष्ठान परामर्श • पंडित पवन शर्मा (अनुभव: 2 वर्ष)
               </p>
               <p className="text-[11px] text-stone-600 break-all">
                 ईमेल: {EMAIL_DISPLAY} • Instagram:{" "}
@@ -345,7 +379,7 @@ export default function MandirPage() {
               <div className="grid grid-cols-2 gap-2">
                 <a
                   href={`tel:${WHATSAPP_NUMBER}`}
-                  className="text-center bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2 rounded-xl text-xs transition"
+                  className="min-h-[38px] inline-flex items-center justify-center bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2 rounded-xl text-xs transition"
                 >
                   सीधा कॉल ({PHONE_DISPLAY})
                 </a>
@@ -353,7 +387,7 @@ export default function MandirPage() {
                   href={`https://wa.me/${WHATSAPP_NUMBER}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-center bg-[#16a34a] hover:bg-[#15803d] text-white font-bold py-2 rounded-xl text-xs transition"
+                  className="min-h-[38px] inline-flex items-center justify-center bg-[#16a34a] hover:bg-[#15803d] text-white font-bold py-2 rounded-xl text-xs transition"
                 >
                   WhatsApp
                 </a>
@@ -362,7 +396,6 @@ export default function MandirPage() {
           </div>
         </div>
 
-        {/* Nalkheda Maa Baglamukhi Mandir Google Map */}
         <div className="bg-white border border-amber-300 rounded-3xl p-3 sm:p-4 shadow-sm space-y-2">
           <h3 className="text-base sm:text-lg font-extrabold text-[#1f1410] px-1">
             माँ बगलामुखी मंदिर, नलखेड़ा (आगर-मालवा, म.प्र.) मानचित्र

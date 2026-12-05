@@ -4,120 +4,142 @@ import { useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import BookingForm from "@/components/BookingForm";
 
-const WHATSAPP_NUMBER = "919351502082";
+const WHATSAPP_NUMBER = "919302359022";
 
-const HAVAN_ITEMS = [
+const HAVAN_PACKAGES = [
   {
-    badgeHi: "विशेष शत्रु व बाधा निवारण",
-    badgeEn: "Special Protection",
-    recHi: "प्रमुख सेवा",
-    recEn: "Featured",
-    titleHi: "मिर्ची हवन",
-    titleEn: "Mirchi Havan",
-    dakshina: "परामर्श अनुसार",
-    durationHi: "शास्त्रीय विधि",
-    durationEn: "Shastric Vidhi",
-    samagriHi: "लाल मिर्च व सिद्ध हवन सामग्री",
-    samagriEn: "Red Chillies & Siddh Samagri",
-    descHi:
-      "शत्रु बाधा, तंत्र-मंत्र दोष, नजर व गुप्त विरोधियों से रक्षा हेतु विशेष मिर्ची हवन — नलखेड़ा, मध्य प्रदेश में संपन्न।",
-    descEn:
-      "Special Mirchi Havan for protection against obstacles and doshas in Nalkheda, MP.",
-    bookingLabel: "मिर्ची हवन (शत्रु व बाधा निवारण)",
-  },
-  {
-    badgeHi: "सुख-शांति हेतु",
-    badgeEn: "Peace & Harmony",
     titleHi: "सामान्य हवन",
     titleEn: "Samanya Havan",
-    dakshina: "₹2,500",
-    durationHi: "45 मिनट",
-    durationEn: "45 Mins",
-    samagriHi: "पीली सरसों व सिद्ध सामग्री",
-    samagriEn: "Yellow Mustard & Siddh Samagri",
+    badgeHi: "21 जड़ी-बूटी तांत्रिक हवन",
+    badgeEn: "21 Herbs Tantric Havan",
+    feeLine: "शुल्क हवन ₹500",
+    dakshinaLine: "दक्षिणा 3100",
+    timeLine: "समय 1 घंटा",
     descHi:
-      "गृह सुख-शांति, दैनिक शुद्धि एवं सामान्य मनोकामना हेतु शास्त्रोक्त हवन।",
+      "शुल्क हवन ₹500 • 21 प्रकार की जड़ी बूटी द्वारा तांत्रिक हवन • दक्षिणा 3100 • समय 1 घंटा।",
     descEn:
-      "Shastric havan for household peace, purification, and general wishes.",
-    bookingLabel: "सामान्य हवन (₹2,500)",
+      "Fee ₹500 • 21 herbs tantric havan • Dakshina 3100 • Time 1 hour.",
+    bookingLabel:
+      "सामान्य हवन (शुल्क हवन ₹500 • 21 जड़ी बूटी तांत्रिक हवन • दक्षिणा 3100 • समय 1 घंटा)",
   },
   {
-    badgeHi: "कष्ट व बाधा निवारण",
-    badgeEn: "Obstacle Relief",
     titleHi: "विशेष हवन",
     titleEn: "Vishesh Havan",
-    dakshina: "₹5,500",
-    durationHi: "1.5 घंटे",
-    durationEn: "1.5 Hours",
-    samagriHi: "विशेष जड़ी-बूटी व हवन सामग्री",
-    samagriEn: "Special Herbs & Havan Samagri",
+    badgeHi: "31 जड़ी-बूटी तांत्रिक हवन",
+    badgeEn: "31 Herbs Tantric Havan",
+    feeLine: "शुल्क 750 • दक्षिणा 5100",
+    dakshinaLine: "31 प्रकार की जड़ी बूटी से तांत्रिक हवन",
+    timeLine: "समय 2 घंटा",
     descHi:
-      "व्यापारिक रुकावट, गृह क्लेश एवं कार्यों में आने वाली बाधाओं के निवारण हेतु।",
+      "शुल्क 750 • 31 प्रकार की जड़ी बूटी से तांत्रिक हवन • समय 2 घंटा • दक्षिणा 5100।",
     descEn:
-      "For relief from business hurdles, discord, and recurring obstacles.",
-    bookingLabel: "विशेष हवन (₹5,500)",
+      "Fee 750 • 31 herbs tantric havan • Time 2 hours • Dakshina 5100.",
+    bookingLabel:
+      "विशेष हवन (शुल्क 750 • 31 प्रकार की जड़ी बूटी से तांत्रिक हवन • समय 2 घंटा • दक्षिणा 5100)",
   },
   {
-    badgeHi: "शत्रु-तंत्र नाशक",
-    badgeEn: "Enemy & Tantra Shield",
-    recHi: "सर्वाधिक अनुशंसित",
-    recEn: "Recommended",
     titleHi: "महाविशेष हवन",
     titleEn: "Mahavishesh Havan",
-    dakshina: "₹11,000",
-    durationHi: "2 घंटे",
-    durationEn: "2 Hours",
-    samagriHi: "दुर्लभ औषधियाँ व सिद्ध सामग्री",
-    samagriEn: "Rare Herbs & Siddh Samagri",
+    badgeHi: "108 जड़ी-बूटी तंत्रोक्त हवन",
+    badgeEn: "108 Herbs Tantrokta Havan",
+    feeLine: "शुल्क 1150 • दक्षिणा 11000",
+    dakshinaLine: "108 प्रकार की जड़ी बूटी द्वारा तंत्रोक्त हवन",
+    timeLine: "समय 3 घंटा",
     descHi:
-      "कोर्ट-कचहरी, शत्रु बाधा, व्यापार वृद्धि एवं सर्व कार्य सिद्धि हेतु विशेष अनुष्ठान।",
+      "शुल्क 1150 • 108 प्रकार की जड़ी बूटी द्वारा तंत्रोक्त हवन • समय 3 घंटा • दक्षिणा 11000।",
     descEn:
-      "Special ritual for legal hurdles, obstacles, business growth, and siddhi.",
-    bookingLabel: "महाविशेष हवन (₹11,000)",
+      "Fee 1150 • 108 herbs tantrokta havan • Time 3 hours • Dakshina 11000.",
+    bookingLabel:
+      "महाविशेष हवन (शुल्क 1150 • 108 प्रकार की जड़ी बूटी द्वारा तंत्रोक्त हवन • समय 3 घंटा • दक्षिणा 11000)",
   },
 ];
 
-const ANUSHTHAN_ITEMS = [
+const PUJA_SERVICES = [
   {
-    titleHi: "21,000 महामंत्र जाप अनुष्ठान",
-    titleEn: "21,000 Mahamantra Jaap Anushthan",
-    dakshina: "₹17,000",
-    metaHi: "1–2 दिवस • दशांश हवन सहित",
-    metaEn: "1–2 Days • Includes Dashansh Havan",
-    descHi:
-      "वैदिक विधि से मूल मंत्र का 21,000 जाप एवं दशांश हवन अनुष्ठान।",
-    descEn:
-      "21,000 Vedic mantra chanting followed by dashansh havan.",
-    bookingLabel: "21,000 महामंत्र जाप अनुष्ठान (₹17,000)",
+    title: "बगलामुखी पूजा",
+    category: "puja",
+    tag: "माँ बगलामुखी नलखेड़ा",
+    desc: "विप्र वाणी वैदिक गुरुकुल उज्जैन की शास्त्रीय विधि से बगलामुखी पूजा।",
   },
   {
-    titleHi: "36,000 महामंत्र जाप अनुष्ठान",
-    titleEn: "36,000 Mahamantra Jaap Anushthan",
-    dakshina: "₹21,000",
-    metaHi: "2–3 दिवस • विशेष हवन सहित",
-    metaEn: "2–3 Days • Includes Special Havan",
-    descHi:
-      "36 अक्षरी मूल मंत्र का 36,000 जाप — कठिन बाधाओं व विवादों के शमन हेतु।",
-    descEn:
-      "36,000 chanting of the 36-syllable mantra for protection and relief.",
-    bookingLabel: "36,000 महामंत्र जाप अनुष्ठान (₹21,000)",
+    title: "बगलामुखी ब्रह्मास्त्र प्रयोग",
+    category: "prayog",
+    tag: "ब्रह्मास्त्र प्रयोग",
+    desc: "यह बगलामुखी ब्रह्मास्त्र प्रयोग है — विशेष साधना व संकल्प।",
+  },
+  {
+    title: "बगलामुखी शताक्षरी गायत्री प्रयोग",
+    category: "prayog",
+    tag: "शताक्षरी गायत्री प्रयोग",
+    desc: "मंत्र शक्ति व आत्मबल हेतु शताक्षरी गायत्री प्रयोग।",
+  },
+  {
+    title: "अपराजिता प्रयोग",
+    category: "prayog",
+    tag: "अपराजिता प्रयोग",
+    desc: "कार्यों में निरंतरता व रक्षा हेतु अपराजिता प्रयोग।",
+  },
+  {
+    title: "बगला अष्टक हवन",
+    category: "havan",
+    tag: "अष्टक हवन",
+    desc: "बगला अष्टक पाठ व आहुतियों के साथ हवन।",
+  },
+  {
+    title: "बगलामुखी बीज मंत्र जाप",
+    category: "puja",
+    tag: "बीज मंत्र जाप",
+    desc: "नाम व गोत्र से बगलामुखी बीज मंत्र जाप।",
+  },
+  {
+    title: "महाविशेष हवन",
+    category: "havan",
+    tag: "महाविशेष हवन",
+    desc: "शुल्क 1150 • 108 प्रकार की जड़ी बूटी द्वारा तंत्रोक्त हवन • समय 3 घंटा • दक्षिणा 11000।",
+  },
+  {
+    title: "राजनीति विजय प्राप्ति हवन",
+    category: "havan",
+    tag: "राजनीति विजय प्राप्ति हवन",
+    desc: "राजनीतिक क्षेत्र में सफलता हेतु विशेष हवन।",
+  },
+  {
+    title: "लक्ष्मी प्राप्ति हवन",
+    category: "havan",
+    tag: "लक्ष्मी प्राप्ति हवन",
+    desc: "धन व व्यापार वृद्धि हेतु लक्ष्मी प्राप्ति हवन।",
+  },
+  {
+    title: "पत्नी मनोरमा हवन",
+    category: "havan",
+    tag: "पत्नी मनोरमा हवन",
+    desc: "दांपत्य सुख व पारिवारिक सौहार्द हेतु हवन।",
   },
 ];
 
 export default function PujaPage() {
   const { t } = useLang();
-  const [category, setCategory] = useState<"all" | "havan" | "anushthan">("all");
   const [selectedService, setSelectedService] = useState(
-    "मिर्ची हवन (शत्रु व बाधा निवारण)"
+    HAVAN_PACKAGES[0].bookingLabel
   );
+  const [filter, setFilter] = useState<"all" | "prayog" | "havan" | "puja">(
+    "all"
+  );
+
+  const visibleServices =
+    filter === "all"
+      ? PUJA_SERVICES
+      : PUJA_SERVICES.filter((s) => s.category === filter);
 
   const selectAndScroll = (label: string) => {
     setSelectedService(label);
-    document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("booking-form")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const askWhatsApp = (label: string) => {
-    const text = `नमस्ते आचार्य दीपक पुरोहित जी (नलखेड़ा, म.प्र.), मुझे *${label}* के बारे में जानकारी व परामर्श चाहिए।`;
+    const text = `नमस्ते पंडित पवन शर्मा जी (विप्र वाणी वैदिक गुरुकुल उज्जैन • माँ बगलामुखी नलखेड़ा), मुझे *${label}* के बारे में जानकारी व परामर्श चाहिए।`;
     window.open(
       `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,
       "_blank",
@@ -126,183 +148,159 @@ export default function PujaPage() {
   };
 
   return (
-    <div>
-      {/* Dedicated Puja & Havan Page Banner */}
-      <section className="bg-[#580c14] text-white border-b-4 border-amber-500/80 py-10 px-3 sm:px-4">
-        <div className="max-w-7xl mx-auto text-center space-y-2.5">
-          <p className="text-xs font-bold text-amber-300">
+    <div className="overflow-x-hidden pb-16 md:pb-0">
+      <section className="bg-gradient-to-br from-[#2d0509] via-[#580c14] to-[#240306] text-white border-b-4 border-amber-500/80 py-8 sm:py-10 px-3 sm:px-4">
+        <div className="max-w-7xl mx-auto text-center space-y-2">
+          <p className="text-[11px] sm:text-xs font-bold text-amber-300">
             {t(
-              "|| हवन एवं अनुष्ठान सेवा पृष्ठ • नलखेड़ा, मध्य प्रदेश ||",
-              "|| HAVAN & ANUSHTHAN SERVICES PAGE • NALKHEDA, MP ||"
+              "|| माँ बगलामुखी नलखेड़ा • विप्र वाणी वैदिक गुरुकुल उज्जैन ||",
+              "|| MAA BAGLAMUKHI NALKHEDA • VIPRA VANI VEDIC GURUKUL UJJAIN ||"
             )}
           </p>
           <h1 className="text-2xl sm:text-4xl font-extrabold">
-            {t(
-              "मिर्ची हवन एवं सभी प्रकार के हवन व अनुष्ठान",
-              "Mirchi Havan & All Vedic Havans / Anushthans"
-            )}
+            {t("पूजा, प्रयोग एवं हवन सेवाएँ", "Puja, Prayog & Havan Services")}
           </h1>
-          <p className="text-xs sm:text-sm text-amber-100/90 max-w-2xl mx-auto">
-            {t(
-              "आचार्य दीपक पुरोहित जी (पिताजी: हरिराम जी पुरोहित • अनुभव 6 वर्ष) के सान्निध्य में शास्त्रोक्त हवन व अनुष्ठान चुनें और सीधे WhatsApp पर बुक करें।",
-              "Choose your havan or anushthan under Acharya Deepak Purohit Ji (Father: Hariram Ji Purohit • 6 yrs exp) and book via WhatsApp."
-            )}
-          </p>
         </div>
       </section>
 
-      {/* Filter & Complete Havan / Anushthan Catalog */}
-      <section className="max-w-7xl mx-auto px-3 sm:px-4 py-10 space-y-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setCategory("all")}
-              className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold border cursor-pointer transition ${
-                category === "all"
-                  ? "bg-[#6b0f1a] text-white border-[#6b0f1a]"
-                  : "bg-white text-stone-700 border-amber-300"
-              }`}
-            >
-              {t("सभी सेवाएँ", "All Services")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setCategory("havan")}
-              className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold border cursor-pointer transition ${
-                category === "havan"
-                  ? "bg-[#6b0f1a] text-white border-[#6b0f1a]"
-                  : "bg-white text-stone-700 border-amber-300"
-              }`}
-            >
-              {t("मिर्ची हवन व हवन", "Mirchi Havan & Havans")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setCategory("anushthan")}
-              className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold border cursor-pointer transition ${
-                category === "anushthan"
-                  ? "bg-[#6b0f1a] text-white border-[#6b0f1a]"
-                  : "bg-white text-stone-700 border-amber-300"
-              }`}
-            >
-              {t("महामंत्र जाप अनुष्ठान", "Mantra Jaap Anushthan")}
-            </button>
-          </div>
-        </div>
-
-        {(category === "all" || category === "havan") && (
-          <div className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#1f1410]">
-              {t("मिर्ची हवन एवं हवन श्रेणियाँ", "Mirchi Havan & Havan Categories")}
+      <section className="max-w-7xl mx-auto px-3 sm:px-4 py-8 sm:py-10 space-y-8">
+        <div className="space-y-4">
+          <div>
+            <p className="text-xs font-bold text-amber-800">
+              {t(
+                "• हवन शुल्क, जड़ी-बूटी, समय व दक्षिणा •",
+                "• HAVAN FEE, HERBS, TIME & DAKSHINA •"
+              )}
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1f1410]">
+              {t("प्रमुख हवन पैकेज", "Main Havan Packages")}
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-              {HAVAN_ITEMS.map((c) => (
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {HAVAN_PACKAGES.map((pkg) => {
+              const isSelected = selectedService === pkg.bookingLabel;
+              return (
                 <div
-                  key={c.titleHi}
-                  className="bg-white border border-amber-300 rounded-2xl p-5 flex flex-col justify-between shadow-sm"
+                  key={pkg.bookingLabel}
+                  onClick={() => setSelectedService(pkg.bookingLabel)}
+                  className={`group bg-white rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition duration-300 space-y-4 cursor-pointer active:scale-[0.99] border ${
+                    isSelected
+                      ? "border-[#6b0f1a] ring-2 ring-amber-400/60 shadow-xl"
+                      : "border-amber-300/90 hover:border-[#6b0f1a] shadow-sm hover:shadow-xl hover:-translate-y-1.5"
+                  }`}
                 >
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-[11px] font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded">
-                        {t(c.badgeHi, c.badgeEn)}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-block text-[11px] font-bold bg-amber-100 group-hover:bg-[#6b0f1a] group-hover:text-white text-amber-900 px-3 py-0.5 rounded-full transition">
+                        {t(pkg.badgeHi, pkg.badgeEn)}
                       </span>
-                      {c.recHi && (
-                        <span className="text-[10px] font-bold bg-[#6b0f1a] text-white px-2 py-0.5 rounded">
-                          {t(c.recHi, c.recEn)}
+                      {isSelected && (
+                        <span className="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                          चयनित ✓
                         </span>
                       )}
                     </div>
-                    <h3 className="text-lg font-extrabold text-[#1f1410]">
-                      {t(c.titleHi, c.titleEn)}
+                    <h3 className="text-lg sm:text-xl font-extrabold text-[#1f1410]">
+                      {t(pkg.titleHi, pkg.titleEn)}
                     </h3>
-                    <div className="bg-[#fbf7f0] border border-amber-200 rounded-xl p-3 flex items-baseline justify-between gap-2">
-                      <span className="text-sm sm:text-base font-extrabold text-[#6b0f1a]">
-                        {c.dakshina}
-                      </span>
-                      <span className="text-xs font-semibold text-stone-700">
-                        {t(c.durationHi, c.durationEn)}
-                      </span>
-                    </div>
-                    <p className="text-xs text-stone-700">
-                      <strong>{t("सामग्री:", "Samagri:")}</strong>{" "}
-                      {t(c.samagriHi, c.samagriEn)}
-                    </p>
-                    <p className="text-xs text-stone-600 leading-relaxed">
-                      {t(c.descHi, c.descEn)}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 space-y-2">
-                    <button
-                      type="button"
-                      onClick={() => selectAndScroll(c.bookingLabel)}
-                      className="w-full bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer transition"
-                    >
-                      {t("हवन बुक करें", "Book Havan")}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => askWhatsApp(c.bookingLabel)}
-                      className="w-full border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold py-2 rounded-xl text-xs cursor-pointer transition"
-                    >
-                      {t("WhatsApp परामर्श", "Ask on WhatsApp")}
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {(category === "all" || category === "anushthan") && (
-          <div className="space-y-4">
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#1f1410]">
-              {t("महामंत्र जाप एवं विशेष अनुष्ठान", "Mantra Jaap & Special Anushthans")}
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {ANUSHTHAN_ITEMS.map((a) => (
-                <div
-                  key={a.titleHi}
-                  className="bg-white border border-amber-300 rounded-2xl p-6 flex flex-col justify-between shadow-sm space-y-4"
-                >
-                  <div className="space-y-2.5">
-                    <h3 className="text-xl font-extrabold text-[#1f1410]">
-                      {t(a.titleHi, a.titleEn)}
-                    </h3>
-                    <div className="bg-[#fbf7f0] border border-amber-200 rounded-xl p-3.5 flex items-center justify-between">
-                      <span className="text-xl font-extrabold text-[#6b0f1a]">
-                        {a.dakshina}
-                      </span>
-                      <span className="text-xs font-bold text-stone-700">
-                        {t(a.metaHi, a.metaEn)}
-                      </span>
+                    <div className="bg-[#fbf7f0] border border-amber-200 rounded-xl p-3.5 space-y-1 text-xs sm:text-sm">
+                      <p className="font-extrabold text-[#6b0f1a] text-sm sm:text-base">
+                        {pkg.feeLine}
+                      </p>
+                      <p className="font-bold text-stone-800">
+                        {pkg.dakshinaLine}
+                      </p>
+                      <p className="font-bold text-amber-900">{pkg.timeLine}</p>
                     </div>
                     <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                      {t(a.descHi, a.descEn)}
+                      {t(pkg.descHi, pkg.descEn)}
                     </p>
                   </div>
-                  <div className="space-y-2">
+
+                  <div
+                    className="space-y-2 pt-2"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <button
                       type="button"
-                      onClick={() => selectAndScroll(a.bookingLabel)}
-                      className="w-full bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2.5 rounded-xl text-sm cursor-pointer"
+                      onClick={() => selectAndScroll(pkg.bookingLabel)}
+                      className="w-full min-h-[42px] bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer transition"
                     >
-                      {t("अनुष्ठान बुक करें", "Book Anushthan")}
+                      {t("बुकिंग चुनें", "Select for Booking")}
                     </button>
                     <button
                       type="button"
-                      onClick={() => askWhatsApp(a.bookingLabel)}
-                      className="w-full border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold py-2 rounded-xl text-xs cursor-pointer"
+                      onClick={() => askWhatsApp(pkg.bookingLabel)}
+                      className="w-full min-h-[40px] border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold py-2 rounded-xl text-xs cursor-pointer transition"
                     >
                       {t("WhatsApp परामर्श", "Ask on WhatsApp")}
                     </button>
                   </div>
                 </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#1f1410]">
+              {t("सभी पूजा, प्रयोग एवं हवन", "All Puja, Prayog & Havans")}
+            </h2>
+            <div className="flex flex-wrap gap-1.5 bg-[#fbf7f0] border border-amber-300 p-1 rounded-xl text-xs font-bold">
+              {[
+                { key: "all", label: "सभी (10)" },
+                { key: "prayog", label: "विशेष प्रयोग" },
+                { key: "havan", label: "विशेष हवन" },
+                { key: "puja", label: "पूजा व जाप" },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() =>
+                    setFilter(tab.key as "all" | "prayog" | "havan" | "puja")
+                  }
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg cursor-pointer transition ${
+                    filter === tab.key
+                      ? "bg-[#6b0f1a] text-white"
+                      : "text-stone-700 hover:text-[#6b0f1a]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
               ))}
             </div>
           </div>
-        )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+            {visibleServices.map((item) => (
+              <div
+                key={item.title}
+                className="group bg-white border border-amber-300/80 hover:border-[#6b0f1a] rounded-2xl p-4 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 flex flex-col justify-between space-y-3"
+              >
+                <div className="space-y-1.5">
+                  <span className="inline-block text-[10px] font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">
+                    {item.tag}
+                  </span>
+                  <h3 className="text-base font-extrabold text-[#1f1410]">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-stone-600 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => selectAndScroll(item.title)}
+                  className="w-full min-h-[38px] bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2 rounded-xl text-xs cursor-pointer transition"
+                >
+                  {t("बुक करें", "Book Now")}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
       <BookingForm selectedService={selectedService} />

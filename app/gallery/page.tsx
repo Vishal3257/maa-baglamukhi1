@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import BookingForm from "@/components/BookingForm";
 
@@ -19,8 +19,8 @@ const GALLERY_SLIDES: GalleryMediaItem[] = [
     fallbackSrc: "/images/temple.webp",
     titleHi: "श्री माँ बगलामुखी पीताम्बरा देवी — दिव्य दर्शन",
     titleEn: "Shri Maa Baglamukhi Pitambara Devi — Divine Darshan",
-    descHi: "जय माँ बगलामुखी • सर्व बाधा निवारण एवं विजय कृपा।",
-    descEn: "Jai Maa Baglamukhi • Divine grace and protection.",
+    descHi: "जय माँ बगलामुखी • माँ बगलामुखी नलखेड़ा।",
+    descEn: "Jai Maa Baglamukhi • Maa Baglamukhi Nalkheda.",
   },
   {
     src: "/images/baglamukhi-maa-2.jpeg",
@@ -45,16 +45,16 @@ const GALLERY_SLIDES: GalleryMediaItem[] = [
     fallbackSrc: "/images/temple.webp",
     titleHi: "पंडित पवन शर्मा — पीतांबरी वस्त्र साधना",
     titleEn: "Pandit Pavan Sharma — Pitambari Attire Sadhana",
-    descHi: "विप्र वाणी वैदिक गुरुकुल उज्जैन • सर्व बगलामुखी पूजा।",
-    descEn: "Vipra Vani Vedic Gurukul Ujjain • Sarva Baglamukhi Puja.",
+    descHi: "विप्र वाणी वैदिक गुरुकुल उज्जैन • अनुभव: 2 वर्ष।",
+    descEn: "Vipra Vani Vedic Gurukul Ujjain • 2 Years Exp.",
   },
   {
     src: "/images/pavan-1.jpeg",
     fallbackSrc: "/images/temple.webp",
     titleHi: "पंडित पवन शर्मा — मंदिर प्रांगण",
     titleEn: "Pandit Pavan Sharma — Temple Courtyard",
-    descHi: "विक्रांत सरकार उज्जैन तंत्र पूजा परंपरा।",
-    descEn: "Vikrant Sarkar Ujjain Tantra Puja tradition.",
+    descHi: "माँ बगलामुखी नलखेड़ा व उज्जैन साधना परंपरा।",
+    descEn: "Maa Baglamukhi Nalkheda & Ujjain sadhana tradition.",
   },
   {
     src: "/images/pavan-2.jpeg",
@@ -69,25 +69,39 @@ const GALLERY_SLIDES: GalleryMediaItem[] = [
     fallbackSrc: "/images/temple.webp",
     titleHi: "सामूहिक अनुष्ठान झलक",
     titleEn: "Group Anushthan Glimpse",
-    descHi: "उज्जैन गुरुकुल व तंत्र साधना सहभागिता।",
-    descEn: "Ujjain Gurukul and tantra sadhana participation.",
+    descHi: "उज्जैन गुरुकुल व साधना सहभागिता।",
+    descEn: "Ujjain Gurukul and sadhana participation.",
   },
   {
     src: "/images/temple.webp",
     fallbackSrc: "/images/logo.webp",
-    titleHi: "श्री बगलामुखी मंदिर एवं साधना स्थल",
-    titleEn: "Shri Baglamukhi Mandir & Sadhana Shrine",
-    descHi: "नलखेड़ा सिद्धपीठ एवं वैदिक हवन केंद्र।",
-    descEn: "Nalkheda Siddhapeeth & Vedic havan center.",
+    titleHi: "श्री माँ बगलामुखी मंदिर — नलखेड़ा धाम",
+    titleEn: "Shri Maa Baglamukhi Mandir — Nalkheda Dham",
+    descHi: "माँ बगलामुखी सिद्धपीठ, नलखेड़ा (आगर-मालवा, म.प्र.)।",
+    descEn: "Maa Baglamukhi Siddhapeeth, Nalkheda (Agar-Malwa, M.P.).",
   },
 ];
 
 export default function GalleryPage() {
   const { t } = useLang();
   const [slideIdx, setSlideIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
   const [brokenMap, setBrokenMap] = useState<Record<string, boolean>>({});
+  const [lightbox, setLightbox] = useState<{
+    src: string;
+    title: string;
+  } | null>(null);
   const [videoSrc, setVideoSrc] = useState("/videos/havan-video.mp4");
   const [videoHidden, setVideoHidden] = useState(false);
+  const touchX = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (paused || lightbox) return;
+    const timer = setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % GALLERY_SLIDES.length);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [paused, lightbox]);
 
   const markBroken = (src: string) => {
     setBrokenMap((prev) => ({ ...prev, [src]: true }));
@@ -112,6 +126,21 @@ export default function GalleryPage() {
     );
   };
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchX.current;
+    const diff = touchX.current - endX;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) nextSlide();
+      else prevSlide();
+    }
+    touchX.current = null;
+  };
+
   const handleVideoError = () => {
     if (videoSrc === "/videos/havan-video.mp4") {
       setVideoSrc("/images/havan-video.mp4");
@@ -121,9 +150,42 @@ export default function GalleryPage() {
   };
 
   const activeSlide = GALLERY_SLIDES[slideIdx];
+  const activeImg = getImgSrc(activeSlide);
 
   return (
-    <div className="overflow-x-hidden pb-14 md:pb-0">
+    <div className="overflow-x-hidden pb-16 md:pb-0">
+      {lightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightbox(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#1b0c09] border border-amber-400/60 rounded-2xl max-w-3xl w-full p-3 sm:p-4 space-y-3 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-2 text-white">
+              <p className="text-xs sm:text-sm font-extrabold text-amber-200 truncate">
+                {lightbox.title}
+              </p>
+              <button
+                type="button"
+                onClick={() => setLightbox(null)}
+                className="min-h-[36px] px-3 py-1 rounded-lg bg-[#6b0f1a] hover:bg-[#8f1624] text-white text-xs font-bold cursor-pointer"
+              >
+                ✕ बंद करें
+              </button>
+            </div>
+            <img
+              src={lightbox.src}
+              alt={lightbox.title}
+              className="w-full max-h-[75vh] object-contain rounded-xl bg-black"
+            />
+          </div>
+        </div>
+      )}
+
       <section className="bg-gradient-to-br from-[#2d0509] via-[#580c14] to-[#240306] text-white border-b-4 border-amber-500/80 py-8 sm:py-10 px-3 sm:px-4">
         <div className="max-w-7xl mx-auto text-center space-y-2">
           <p className="text-[11px] sm:text-xs font-bold text-amber-300">
@@ -142,43 +204,69 @@ export default function GalleryPage() {
       </section>
 
       <section className="max-w-6xl mx-auto px-3 sm:px-4 py-8 sm:py-10 space-y-8">
-        <div className="bg-white border-2 border-amber-300 rounded-2xl p-3.5 sm:p-6 shadow-md space-y-4">
+        <div
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="bg-white border-2 border-amber-300 rounded-2xl p-3.5 sm:p-6 shadow-md space-y-4"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full">
-              {t("गैलरी स्लाइडर", "Gallery Slider")} ({slideIdx + 1} /{" "}
-              {GALLERY_SLIDES.length})
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full">
+                {t("गैलरी स्लाइडर", "Gallery Slider")} ({slideIdx + 1} /{" "}
+                {GALLERY_SLIDES.length})
+              </span>
+              <button
+                type="button"
+                onClick={() => setPaused((prev) => !prev)}
+                className="min-h-[34px] text-[11px] font-bold bg-[#fbf7f0] border border-amber-300 text-stone-700 px-2.5 py-1 rounded-full cursor-pointer"
+              >
+                {paused ? "▶ चलाएँ" : "⏸ रोकें"}
+              </button>
+            </div>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={prevSlide}
-                className="px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs sm:text-sm cursor-pointer transition"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs sm:text-sm cursor-pointer transition"
               >
                 {t("← पिछला", "← Prev")}
               </button>
               <button
                 type="button"
                 onClick={nextSlide}
-                className="px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs sm:text-sm cursor-pointer transition"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs sm:text-sm cursor-pointer transition"
               >
                 {t("अगला →", "Next →")}
               </button>
             </div>
           </div>
 
-          <img
-            src={getImgSrc(activeSlide)}
-            alt={t(activeSlide.titleHi, activeSlide.titleEn)}
-            onError={() => markBroken(activeSlide.src)}
-            className="w-full h-64 sm:h-[440px] object-cover object-top rounded-xl border border-amber-200"
-          />
+          <button
+            type="button"
+            onClick={() =>
+              setLightbox({
+                src: activeImg,
+                title: t(activeSlide.titleHi, activeSlide.titleEn),
+              })
+            }
+            className="block w-full cursor-pointer"
+          >
+            <img
+              src={activeImg}
+              alt={t(activeSlide.titleHi, activeSlide.titleEn)}
+              onError={() => markBroken(activeSlide.src)}
+              className="w-full h-56 sm:h-[440px] object-cover object-top rounded-xl border border-amber-200"
+            />
+          </button>
 
           <div className="space-y-1">
             <h2 className="text-base sm:text-2xl font-extrabold text-[#1f1410]">
               {t(activeSlide.titleHi, activeSlide.titleEn)}
             </h2>
             <p className="text-xs sm:text-sm text-stone-600">
-              {t(activeSlide.descHi, activeSlide.descEn)}
+              {t(activeSlide.descHi, activeSlide.descEn)} • मोबाइल पर स्वाइप या फ़ोटो टैप करके बड़ा देखें
             </p>
           </div>
 
@@ -202,7 +290,13 @@ export default function GalleryPage() {
             <button
               key={item.src}
               type="button"
-              onClick={() => setSlideIdx(idx)}
+              onClick={() => {
+                setSlideIdx(idx);
+                setLightbox({
+                  src: getImgSrc(item),
+                  title: t(item.titleHi, item.titleEn),
+                });
+              }}
               className="group text-left bg-white border border-amber-300 rounded-2xl overflow-hidden shadow-sm hover:border-[#6b0f1a] hover:shadow-xl hover:-translate-y-1 transition duration-300 cursor-pointer"
             >
               <div className="overflow-hidden">

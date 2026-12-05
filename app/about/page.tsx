@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useLang } from "@/components/LanguageProvider";
 import BookingForm from "@/components/BookingForm";
 
@@ -42,9 +43,45 @@ const REVIEWS = [
 
 export default function AboutPage() {
   const { t } = useLang();
+  const [previewImg, setPreviewImg] = useState<{
+    src: string;
+    title: string;
+  } | null>(null);
 
   return (
-    <div className="overflow-x-hidden pb-14 md:pb-0">
+    <div className="overflow-x-hidden pb-16 md:pb-0">
+      {previewImg && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setPreviewImg(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#1b0c09] border border-amber-400/60 rounded-2xl max-w-2xl w-full p-3 sm:p-4 space-y-3 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-2 text-white">
+              <p className="text-xs sm:text-sm font-extrabold text-amber-200 truncate">
+                {previewImg.title}
+              </p>
+              <button
+                type="button"
+                onClick={() => setPreviewImg(null)}
+                className="min-h-[36px] px-3 py-1 rounded-lg bg-[#6b0f1a] hover:bg-[#8f1624] text-white text-xs font-bold cursor-pointer"
+              >
+                ✕ बंद करें
+              </button>
+            </div>
+            <img
+              src={previewImg.src}
+              alt={previewImg.title}
+              className="w-full max-h-[75vh] object-contain rounded-xl bg-black"
+            />
+          </div>
+        </div>
+      )}
+
       <section className="bg-gradient-to-br from-[#2d0509] via-[#580c14] to-[#240306] text-white border-b-4 border-amber-500/80 py-10 px-3 sm:px-4">
         <div className="max-w-7xl mx-auto text-center space-y-2">
           <p className="text-[11px] sm:text-xs font-bold text-amber-300 tracking-wide">
@@ -62,20 +99,38 @@ export default function AboutPage() {
       <section className="bg-white border-b border-amber-200 py-10 sm:py-14 px-3 sm:px-4">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
-            <div className="group overflow-hidden rounded-2xl border-2 border-amber-300 shadow-md hover:shadow-xl transition duration-300">
+            <button
+              type="button"
+              onClick={() =>
+                setPreviewImg({
+                  src: "/images/pavan-3.jpeg",
+                  title: "पंडित पवन शर्मा — पीतांबरी वस्त्र",
+                })
+              }
+              className="group overflow-hidden rounded-2xl border-2 border-amber-300 shadow-md hover:shadow-xl transition duration-300 cursor-pointer"
+            >
               <img
                 src="/images/pavan-3.jpeg"
                 alt="पंडित पवन शर्मा — पीतांबरी वस्त्र"
-                className="w-full h-72 sm:h-80 object-cover object-top group-hover:scale-105 transition duration-500"
+                className="w-full h-64 sm:h-80 object-cover object-top group-hover:scale-105 transition duration-500"
               />
-            </div>
-            <div className="group overflow-hidden rounded-2xl border-2 border-amber-300 shadow-md hover:shadow-xl transition duration-300">
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setPreviewImg({
+                  src: "/images/pavan-1.jpeg",
+                  title: "पंडित पवन शर्मा — उज्जैन",
+                })
+              }
+              className="group overflow-hidden rounded-2xl border-2 border-amber-300 shadow-md hover:shadow-xl transition duration-300 cursor-pointer"
+            >
               <img
                 src="/images/pavan-1.jpeg"
                 alt="पंडित पवन शर्मा — उज्जैन"
-                className="w-full h-72 sm:h-80 object-cover object-top group-hover:scale-105 transition duration-500"
+                className="w-full h-64 sm:h-80 object-cover object-top group-hover:scale-105 transition duration-500"
               />
-            </div>
+            </button>
           </div>
 
           <div className="lg:col-span-7 space-y-4 min-w-0">
@@ -97,15 +152,15 @@ export default function AboutPage() {
 
             <p className="text-sm sm:text-base font-bold text-[#6b0f1a]">
               {t(
-                "विप्र वाणी वैदिक गुरुकुल, उज्जैन • अनुभव: 2 वर्ष • सर्व बगलामुखी पूजा एवं विक्रांत सरकार तंत्र पूजा",
-                "Vipra Vani Vedic Gurukul, Ujjain • Experience: 2 Years • Sarva Baglamukhi Puja & Vikrant Sarkar Tantra Puja"
+                "विप्र वाणी वैदिक गुरुकुल, उज्जैन • अनुभव: 2 वर्ष • माँ बगलामुखी नलखेड़ा",
+                "Vipra Vani Vedic Gurukul, Ujjain • Experience: 2 Years • Maa Baglamukhi Nalkheda"
               )}
             </p>
 
             <p className="text-xs sm:text-base text-stone-700 leading-relaxed">
               {t(
-                "2 वर्ष के अनुभव के साथ विप्र वाणी वैदिक गुरुकुल उज्जैन की वैदिक एवं तंत्र साधना परंपरा के अंतर्गत पंडित पवन शर्मा जी द्वारा बगलामुखी पूजा, बगलामुखी ब्रह्मास्त्र प्रयोग, बगलामुखी शताक्षरी गायत्री प्रयोग, अपराजिता प्रयोग, बगला अष्टक हवन, बगलामुखी बीज मंत्र जाप, महाविशेष हवन, राजनीति विजय प्राप्ति हवन, लक्ष्मी प्राप्ति हवन, पत्नी मनोरमा हवन, सामान्य हवन (शुल्क हवन ₹500), 21 प्रकार की जड़ी बूटी द्वारा तांत्रिक हवन (दक्षिणा 3100 • समय 1 घंटा), विशेष हवन (शुल्क 750 • 31 प्रकार की जड़ी बूटी से तांत्रिक हवन • समय 2 घंटा • दक्षिणा 5100) एवं महाविशेष हवन (शुल्क 1150 • 108 प्रकार की जड़ी बूटी द्वारा तंत्रोक्त हवन • समय 3 घंटा • दक्षिणा 11000) संपन्न किए जाते हैं।",
-                "With 2 years of experience under Vipra Vani Vedic Gurukul Ujjain, Pandit Pavan Sharma conducts Baglamukhi Puja, Brahmastra Prayog, Shatakshari Gayatri Prayog, Aparajita Prayog, Bagla Ashtak Havan, Beej Mantra Jaap, Mahavishesh Havan, Rajniti Vijay Havan, Lakshmi Prapti Havan, Patni Manorama Havan, and herbal havans."
+                "2 वर्ष के अनुभव के साथ विप्र वाणी वैदिक गुरुकुल उज्जैन एवं माँ बगलामुखी नलखेड़ा परंपरा के अंतर्गत पंडित पवन शर्मा जी द्वारा बगलामुखी पूजा, बगलामुखी ब्रह्मास्त्र प्रयोग, बगलामुखी शताक्षरी गायत्री प्रयोग, अपराजिता प्रयोग, बगला अष्टक हवन, बगलामुखी बीज मंत्र जाप, महाविशेष हवन, राजनीति विजय प्राप्ति हवन, लक्ष्मी प्राप्ति हवन, पत्नी मनोरमा हवन तथा जड़ी-बूटी हवन सेवाएँ संपन्न की जाती हैं।",
+                "With 2 years of experience under Vipra Vani Vedic Gurukul Ujjain and Maa Baglamukhi Nalkheda tradition, Pandit Pavan Sharma conducts Baglamukhi Puja, Brahmastra Prayog, Shatakshari Gayatri Prayog, Aparajita Prayog, Bagla Ashtak Havan, Beej Mantra Jaap, Mahavishesh Havan, Rajniti Vijay Havan, Lakshmi Prapti Havan, Patni Manorama Havan, and herbal havans."
               )}
             </p>
 
@@ -114,7 +169,10 @@ export default function AboutPage() {
                 <strong>अनुभव:</strong> 2 वर्ष
               </p>
               <p>
-                <strong>गुरुकुल / स्थान:</strong> विप्र वाणी वैदिक गुरुकुल, उज्जैन (म.प्र.)
+                <strong>गुरुकुल:</strong> विप्र वाणी वैदिक गुरुकुल, उज्जैन (म.प्र.)
+              </p>
+              <p>
+                <strong>मंदिर स्थान:</strong> माँ बगलामुखी सिद्धपीठ, नलखेड़ा, जिला - आगर मालवा (म.प्र.) - 465445
               </p>
               <p>
                 <strong>मोबाइल / WhatsApp:</strong> {PHONE_DISPLAY}
@@ -140,7 +198,7 @@ export default function AboutPage() {
                 href={`https://wa.me/${WHATSAPP_NUMBER}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-[#16a34a] hover:bg-[#15803d] text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm hover:shadow-md hover:-translate-y-0.5 transition duration-200"
+                className="min-h-[42px] inline-flex items-center bg-[#16a34a] hover:bg-[#15803d] text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm hover:shadow-md transition"
               >
                 WhatsApp पर संपर्क करें
               </a>
@@ -148,7 +206,7 @@ export default function AboutPage() {
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-white hover:bg-amber-50 border border-amber-300 text-[#1f1410] font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm hover:-translate-y-0.5 transition duration-200"
+                className="min-h-[42px] inline-flex items-center bg-white hover:bg-amber-50 border border-amber-300 text-[#1f1410] font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition"
               >
                 Instagram देखें
               </a>
