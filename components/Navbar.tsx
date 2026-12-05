@@ -21,16 +21,25 @@ export default function Navbar() {
     { href: "/contact", hi: "संपर्क", en: "Contact" },
   ];
 
+  const runningLine = t(
+    "|| विप्र वाणी वैदिक गुरुकुल उज्जैन • सर्व बगलामुखी एवं तंत्र पूजा • माँ बगलामुखी सिद्धपीठ नलखेड़ा ||",
+    "|| VIPRA VANI VEDIC GURUKUL UJJAIN • SARVA BAGLAMUKHI & TANTRA PUJA • MAA BAGLAMUKHI NALKHEDA ||"
+  );
+
   return (
     <div className="sticky top-0 z-40 shadow-md overflow-x-hidden">
-      <div className="bg-gradient-to-r from-[#2c0509] via-[#580c14] to-[#2c0509] text-amber-100 text-[10px] sm:text-xs py-1.5 px-2.5 sm:px-4 border-b border-amber-500/30">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
-          <span className="truncate font-medium tracking-wide">
-            {t(
-              "|| विप्र वाणी वैदिक गुरुकुल उज्जैन • अनुभव 2 वर्ष • सर्व बगलामुखी एवं तंत्र पूजा ||",
-              "|| VIPRA VANI VEDIC GURUKUL UJJAIN • 2 YRS EXP • BAGLAMUKHI & TANTRA PUJA ||"
-            )}
-          </span>
+      {/* Top Running Marquee Bar */}
+      <div className="bg-gradient-to-r from-[#2c0509] via-[#580c14] to-[#2c0509] text-amber-100 text-[10px] sm:text-xs py-1.5 px-2 sm:px-4 border-b border-amber-500/30">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div className="flex-1 overflow-hidden min-w-0">
+            <div className="animate-marquee whitespace-nowrap font-medium tracking-wide">
+              <span className="mx-6">{runningLine}</span>
+              <span className="mx-6" aria-hidden="true">
+                {runningLine}
+              </span>
+            </div>
+          </div>
+
           <a
             href={`https://wa.me/${WHATSAPP_NUMBER}`}
             target="_blank"
@@ -42,6 +51,7 @@ export default function Navbar() {
         </div>
       </div>
 
+      {/* Main Header */}
       <header className="bg-white/95 backdrop-blur-md border-b border-amber-200/90">
         <div className="max-w-7xl mx-auto px-2.5 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
           <Link href="/" className="flex items-center gap-2.5 min-w-0 group">
@@ -57,17 +67,9 @@ export default function Navbar() {
                 ॐ
               </span>
             )}
-            <div className="leading-tight min-w-0">
-              <p className="text-[9px] sm:text-[10px] font-bold text-amber-800 truncate">
-                {t(
-                  "• विप्र वाणी वैदिक गुरुकुल उज्जैन • अनुभव 2 वर्ष •",
-                  "• VIPRA VANI VEDIC GURUKUL UJJAIN • 2 YRS EXP •"
-                )}
-              </p>
-              <p className="text-xs sm:text-base font-extrabold text-[#1f1410] group-hover:text-[#6b0f1a] transition truncate">
-                {t("पंडित पवन शर्मा", "Pandit Pavan Sharma")}
-              </p>
-            </div>
+            <p className="text-sm sm:text-lg font-extrabold text-[#1f1410] group-hover:text-[#6b0f1a] transition truncate">
+              {t("पंडित पवन शर्मा", "Pandit Pavan Sharma")}
+            </p>
           </Link>
 
           <nav className="hidden lg:flex items-center gap-6 text-sm font-bold text-stone-700">

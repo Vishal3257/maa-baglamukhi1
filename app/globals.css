@@ -1,13 +1,20 @@
 @import "tailwindcss";
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
   }
+  100% {
+    transform: translateX(-50%);
+  }
+}
 
-  body {
-    background-color: #fbf7f0;
-    color: #1f1410;
-    overflow-x: hidden;
-  }
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 18s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }

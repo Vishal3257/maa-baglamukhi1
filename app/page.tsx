@@ -12,6 +12,13 @@ const INSTAGRAM_URL =
   "https://www.instagram.com/pavan_sharma0002?cnvx=Y2p6NTVpa2cxaGN0";
 const LIVE_URL = "https://maa-baglamukhi1.vercel.app/";
 
+const HIGHLIGHT_ROTATION = [
+  "बगलामुखी ब्रह्मास्त्र प्रयोग • दीपक व चौकी साधना",
+  "21 / 31 / 108 जड़ी-बूटी द्वारा तांत्रिक हवन",
+  "शताक्षरी गायत्री प्रयोग एवं अपराजिता प्रयोग",
+  "राजनीति विजय, लक्ष्मी प्राप्ति व पत्नी मनोरमा हवन",
+];
+
 const SANKALP_CHIPS = [
   {
     label: "शत्रु बाधा निवारण",
@@ -227,6 +234,7 @@ export default function HomePage() {
     HAVAN_CARDS[0].bookingLabel
   );
   const [quickNote, setQuickNote] = useState("");
+  const [heroIdx, setHeroIdx] = useState(0);
   const [heroBroken, setHeroBroken] = useState(false);
   const [templeBroken, setTempleBroken] = useState(false);
   const [activeFilter, setActiveFilter] = useState<
@@ -244,6 +252,13 @@ export default function HomePage() {
   } | null>(null);
   const [videoSrc, setVideoSrc] = useState("/videos/havan-video.mp4");
   const [videoHidden, setVideoHidden] = useState(false);
+
+  useEffect(() => {
+    const heroTimer = setInterval(() => {
+      setHeroIdx((prev) => (prev + 1) % HIGHLIGHT_ROTATION.length);
+    }, 3000);
+    return () => clearInterval(heroTimer);
+  }, []);
 
   useEffect(() => {
     if (isSliderPaused || lightboxImg) return;
@@ -270,6 +285,7 @@ export default function HomePage() {
     ? currentSlide.fallback
     : currentSlide.src;
   const templeImgSrc = templeBroken ? "/images/logo.webp" : "/images/temple.webp";
+  const progressPercent = ((slideIdx + 1) / GALLERY_SLIDES.length) * 100;
 
   const selectAndScroll = (label: string) => {
     setSelectedService(label);
@@ -314,7 +330,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-4 overflow-x-hidden pb-16 md:pb-0">
-      {/* Full-Screen Lightbox Modal for Photos (Mobile & Desktop) */}
+      {/* Lightbox Modal */}
       {lightboxImg && (
         <div
           role="dialog"
@@ -368,12 +384,15 @@ export default function HomePage() {
               )}
             </h1>
 
-            <p className="text-xs sm:text-base font-bold text-amber-300">
-              {t(
-                "विप्र वाणी वैदिक गुरुकुल उज्जैन • माँ बगलामुखी नलखेड़ा • अनुभव: 2 वर्ष",
-                "Vipra Vani Vedic Gurukul Ujjain • Maa Baglamukhi Nalkheda • Experience: 2 Years"
-              )}
-            </p>
+            {/* Dynamic Rotating Highlight Pill */}
+            <div className="bg-white/10 border border-amber-300/35 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
+              <span className="text-xs sm:text-sm font-bold text-amber-200 truncate">
+                ✦ {HIGHLIGHT_ROTATION[heroIdx]}
+              </span>
+              <span className="text-[10px] font-bold text-amber-300 shrink-0">
+                {heroIdx + 1}/{HIGHLIGHT_ROTATION.length}
+              </span>
+            </div>
 
             <p className="text-xs sm:text-base text-amber-50/90 leading-relaxed max-w-2xl">
               {t(
@@ -382,7 +401,7 @@ export default function HomePage() {
               )}
             </p>
 
-            {/* Quick Sankalp / Problem Chips (1-Tap Fill + Scroll) */}
+            {/* Quick Sankalp Chips */}
             <div className="space-y-1.5 pt-0.5">
               <p className="text-[11px] font-bold text-amber-200/90">
                 {t(
@@ -466,6 +485,35 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Live Selected Sankalp Summary Bar */}
+      <section className="max-w-7xl mx-auto px-3 sm:px-4 pt-2">
+        <div className="bg-white border-2 border-amber-300 rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-[11px] font-bold text-amber-800">
+              • वर्तमान चयनित संकल्प •
+            </p>
+            <p className="text-xs sm:text-sm font-extrabold text-[#1f1410] truncate">
+              {selectedService}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <a
+              href="#booking-form"
+              className="bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold px-3.5 py-2 rounded-xl text-xs transition"
+            >
+              फ़ॉर्म भरें ↓
+            </a>
+            <button
+              type="button"
+              onClick={() => askWhatsApp(selectedService)}
+              className="bg-[#16a34a] hover:bg-[#15803d] text-white font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer transition"
+            >
+              WhatsApp पर पूछें
+            </button>
+          </div>
+        </div>
+      </section>
+
       {/* 2. हवन शुल्क, दक्षिणा व समय */}
       <section
         id="havan-shulk"
@@ -489,20 +537,6 @@ export default function HomePage() {
           >
             {t("पूजा पेज खोलें →", "Open Puja Page →")}
           </Link>
-        </div>
-
-        {/* Fee vs Dakshina Clarity Strip */}
-        <div className="bg-amber-50/90 border border-amber-300 rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm text-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <p className="font-semibold">
-            <span className="font-extrabold text-[#6b0f1a]">शुल्क व दक्षिणा स्पष्टता:</span>{" "}
-            प्रत्येक हवन में निर्धारित हवन शुल्क, जड़ी-बूटी संख्या, अनुष्ठान समय और दक्षिणा स्पष्ट रूप से दर्शायी गई है।
-          </p>
-          <a
-            href="#booking-form"
-            className="text-xs font-extrabold text-[#6b0f1a] underline shrink-0"
-          >
-            सीधे फ़ॉर्म पर जाएँ ↓
-          </a>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -550,7 +584,6 @@ export default function HomePage() {
           ))}
         </div>
 
-        {/* Interactive Filter Tabs for Puja & Prayog */}
         <div className="pt-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-lg sm:text-xl font-extrabold text-[#1f1410]">
@@ -616,7 +649,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. मंदिर परिचय व पंडित परिचय + यजमान अनुभव */}
+      {/* 3. मंदिर परिचय व पंडित परिचय + अनुभव */}
       <section className="bg-white/85 border-y border-amber-200 py-10 px-3 sm:px-4 space-y-8">
         <div className="max-w-7xl mx-auto bg-white border border-amber-300 rounded-3xl p-4 sm:p-8 shadow-sm hover:shadow-xl transition duration-300 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-5 group overflow-hidden rounded-2xl border border-amber-300">
@@ -742,7 +775,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. GALLERY SLIDER + VIDEO */}
+      {/* 4. GALLERY SLIDER + PROGRESS BAR + VIDEO */}
       <section className="max-w-7xl mx-auto px-3 sm:px-4 py-10 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -831,6 +864,14 @@ export default function HomePage() {
                 className="w-full h-64 sm:h-96 object-cover object-top group-hover:scale-105 transition duration-500"
               />
             </button>
+
+            {/* Slider Progress Bar */}
+            <div className="w-full h-1.5 bg-amber-100 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-[#6b0f1a] to-amber-500 transition-all duration-300"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
