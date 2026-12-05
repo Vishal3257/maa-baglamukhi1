@@ -22,9 +22,13 @@ const WHATSAPP_NUMBER = "919302359022";
 
 interface BookingFormProps {
   selectedService?: string;
+  quickNote?: string;
 }
 
-export default function BookingForm({ selectedService }: BookingFormProps) {
+export default function BookingForm({
+  selectedService,
+  quickNote,
+}: BookingFormProps) {
   const { t } = useLang();
   const [form, setForm] = useState({
     name: "",
@@ -37,16 +41,25 @@ export default function BookingForm({ selectedService }: BookingFormProps) {
   });
 
   useEffect(() => {
-    if (selectedService && selectedService !== "विक्रांत सरकार उज्जैन तंत्र पूजा") {
+    if (
+      selectedService &&
+      selectedService !== "विक्रांत सरकार उज्जैन तंत्र पूजा"
+    ) {
       setForm((prev) => ({ ...prev, service: selectedService }));
     }
   }, [selectedService]);
+
+  useEffect(() => {
+    if (quickNote) {
+      setForm((prev) => ({ ...prev, note: quickNote }));
+    }
+  }, [quickNote]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     const msg = `🙏 जय माँ बगलामुखी • माँ बगलामुखी नलखेड़ा 🙏
-पंडित: पंडित पवन शर्मा (विप्र वाणी वैदिक गुरुकुल उज्जैन)
+पंडित: पंडित पवन शर्मा (विप्र वाणी वैदिक गुरुकुल उज्जैन • अनुभव: 2 वर्ष)
 
 भक्त का नाम: ${form.name}
 गोत्र: ${form.gotra || "उपलब्ध नहीं"}
@@ -102,7 +115,7 @@ export default function BookingForm({ selectedService }: BookingFormProps) {
                 placeholder={t("अपना नाम लिखें", "Enter your full name")}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full max-w-full rounded-xl bg-[#fbf7f0] border border-amber-300 px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-[#6b0f1a]"
+                className="w-full max-w-full min-h-[44px] rounded-xl bg-[#fbf7f0] border border-amber-300 px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-[#6b0f1a]"
               />
             </div>
 
@@ -115,7 +128,7 @@ export default function BookingForm({ selectedService }: BookingFormProps) {
                 placeholder={t("जैसे: कश्यप, भारद्वाज", "e.g., Kashyap, Bharadwaj")}
                 value={form.gotra}
                 onChange={(e) => setForm({ ...form, gotra: e.target.value })}
-                className="w-full max-w-full rounded-xl bg-[#fbf7f0] border border-amber-300 px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-[#6b0f1a]"
+                className="w-full max-w-full min-h-[44px] rounded-xl bg-[#fbf7f0] border border-amber-300 px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-[#6b0f1a]"
               />
             </div>
           </div>
@@ -128,10 +141,12 @@ export default function BookingForm({ selectedService }: BookingFormProps) {
               <input
                 type="tel"
                 required
+                inputMode="tel"
+                pattern="[0-9+\-\s]{10,15}"
                 placeholder={t("10 अंकों का नंबर", "10-digit mobile number")}
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="w-full max-w-full rounded-xl bg-[#fbf7f0] border border-amber-300 px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-[#6b0f1a]"
+                className="w-full max-w-full min-h-[44px] rounded-xl bg-[#fbf7f0] border border-amber-300 px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:border-[#6b0f1a]"
               />
             </div>
 
@@ -142,7 +157,7 @@ export default function BookingForm({ selectedService }: BookingFormProps) {
               <select
                 value={form.mode}
                 onChange={(e) => setForm({ ...form, mode: e.target.value })}
-                className="w-full max-w-full truncate rounded-xl bg-[#fbf7f0] border border-amber-300 px-3 py-2.5 text-xs sm:text-sm text-stone-900 focus:outline-none focus:border-[#6b0f1a]"
+                className="w-full max-w-full min-h-[44px] truncate rounded-xl bg-[#fbf7f0] border border-amber-300 px-3 py-2.5 text-xs sm:text-sm text-stone-900 focus:outline-none focus:border-[#6b0f1a]"
               >
                 <option value="नलखेड़ा / लाइव संकल्प">
                   {t("नलखेड़ा / लाइव संकल्प", "Nalkheda / Live Sankalp")}
@@ -164,7 +179,7 @@ export default function BookingForm({ selectedService }: BookingFormProps) {
                 type="date"
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
-                className="w-full max-w-full rounded-xl bg-[#fbf7f0] border border-amber-300 px-3 py-2.5 text-xs sm:text-sm text-stone-900 focus:outline-none focus:border-[#6b0f1a]"
+                className="w-full max-w-full min-h-[44px] rounded-xl bg-[#fbf7f0] border border-amber-300 px-3 py-2.5 text-xs sm:text-sm text-stone-900 focus:outline-none focus:border-[#6b0f1a]"
               />
             </div>
           </div>
@@ -176,7 +191,7 @@ export default function BookingForm({ selectedService }: BookingFormProps) {
             <select
               value={form.service}
               onChange={(e) => setForm({ ...form, service: e.target.value })}
-              className="w-full max-w-full truncate rounded-xl bg-[#fbf7f0] border border-amber-300 px-3 py-2.5 text-xs sm:text-sm text-stone-900 focus:outline-none focus:border-[#6b0f1a]"
+              className="w-full max-w-full min-h-[44px] truncate rounded-xl bg-[#fbf7f0] border border-amber-300 px-3 py-2.5 text-xs sm:text-sm text-stone-900 focus:outline-none focus:border-[#6b0f1a]"
             >
               {SERVICES.map((item) => (
                 <option key={item} value={item}>
@@ -204,7 +219,7 @@ export default function BookingForm({ selectedService }: BookingFormProps) {
 
           <button
             type="submit"
-            className="w-full bg-[#16a34a] hover:bg-[#15803d] text-white font-bold py-3.5 rounded-xl transition shadow-md hover:shadow-lg cursor-pointer text-sm sm:text-base"
+            className="w-full min-h-[46px] bg-[#16a34a] hover:bg-[#15803d] text-white font-bold py-3.5 rounded-xl transition shadow-md hover:shadow-lg cursor-pointer text-sm sm:text-base"
           >
             {t("WhatsApp पर बुकिंग भेजें →", "Send Booking on WhatsApp →")}
           </button>

@@ -12,6 +12,25 @@ const INSTAGRAM_URL =
   "https://www.instagram.com/pavan_sharma0002?cnvx=Y2p6NTVpa2cxaGN0";
 const LIVE_URL = "https://maa-baglamukhi1.vercel.app/";
 
+const SANKALP_CHIPS = [
+  {
+    label: "शत्रु बाधा निवारण",
+    note: "संकल्प उद्देश्य: शत्रु बाधा निवारण व आत्मबल हेतु परामर्श/अनुष्ठान।",
+  },
+  {
+    label: "कोर्ट-केस व विवाद",
+    note: "संकल्प उद्देश्य: कानूनी अड़चन व विवाद समाधान हेतु अनुष्ठान।",
+  },
+  {
+    label: "व्यापार व राजनीति",
+    note: "संकल्प उद्देश्य: व्यापार समृद्धि / राजनीति विजय हेतु विशेष हवन।",
+  },
+  {
+    label: "परिवार व सुरक्षा चक्र",
+    note: "संकल्प उद्देश्य: परिवार व घर की सुरक्षा व शांति हेतु संकल्प।",
+  },
+];
+
 const HAVAN_CARDS = [
   {
     titleHi: "सामान्य हवन",
@@ -204,26 +223,35 @@ const FAQS = [
 
 export default function HomePage() {
   const { t } = useLang();
-  const [selectedService, setSelectedService] = useState(HAVAN_CARDS[0].bookingLabel);
+  const [selectedService, setSelectedService] = useState(
+    HAVAN_CARDS[0].bookingLabel
+  );
+  const [quickNote, setQuickNote] = useState("");
   const [heroBroken, setHeroBroken] = useState(false);
   const [templeBroken, setTempleBroken] = useState(false);
-  const [activeFilter, setActiveFilter] = useState<"all" | "prayog" | "havan" | "puja">("all");
+  const [activeFilter, setActiveFilter] = useState<
+    "all" | "prayog" | "havan" | "puja"
+  >("all");
   const [slideIdx, setSlideIdx] = useState(0);
   const [isSliderPaused, setIsSliderPaused] = useState(false);
   const [slideBroken, setSlideBroken] = useState<Record<string, boolean>>({});
   const [reviewIdx, setReviewIdx] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [lightboxImg, setLightboxImg] = useState<{
+    src: string;
+    title: string;
+  } | null>(null);
   const [videoSrc, setVideoSrc] = useState("/videos/havan-video.mp4");
   const [videoHidden, setVideoHidden] = useState(false);
 
   useEffect(() => {
-    if (isSliderPaused) return;
+    if (isSliderPaused || lightboxImg) return;
     const timer = setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % GALLERY_SLIDES.length);
     }, 3500);
     return () => clearInterval(timer);
-  }, [isSliderPaused]);
+  }, [isSliderPaused, lightboxImg]);
 
   useEffect(() => {
     const revTimer = setInterval(() => {
@@ -241,10 +269,20 @@ export default function HomePage() {
   const currentSlideImg = slideBroken[currentSlide.src]
     ? currentSlide.fallback
     : currentSlide.src;
+  const templeImgSrc = templeBroken ? "/images/logo.webp" : "/images/temple.webp";
 
   const selectAndScroll = (label: string) => {
     setSelectedService(label);
-    document.getElementById("booking-form")?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("booking-form")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const applyChipAndScroll = (noteText: string) => {
+    setQuickNote(noteText);
+    document
+      .getElementById("booking-form")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const askWhatsApp = (label: string) => {
@@ -275,10 +313,43 @@ export default function HomePage() {
   };
 
   return (
-    <div className="space-y-4 overflow-x-hidden pb-14 md:pb-0">
+    <div className="space-y-4 overflow-x-hidden pb-16 md:pb-0">
+      {/* Full-Screen Lightbox Modal for Photos (Mobile & Desktop) */}
+      {lightboxImg && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxImg(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#1b0c09] border border-amber-400/60 rounded-2xl max-w-3xl w-full p-3 sm:p-4 space-y-3 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-2 text-white">
+              <p className="text-xs sm:text-sm font-extrabold text-amber-200 truncate">
+                {lightboxImg.title}
+              </p>
+              <button
+                type="button"
+                onClick={() => setLightboxImg(null)}
+                className="min-h-[36px] px-3 py-1 rounded-lg bg-[#6b0f1a] hover:bg-[#8f1624] text-white text-xs font-bold cursor-pointer shrink-0"
+              >
+                ✕ बंद करें
+              </button>
+            </div>
+            <img
+              src={lightboxImg.src}
+              alt={lightboxImg.title}
+              className="w-full max-h-[75vh] object-contain rounded-xl bg-black"
+            />
+          </div>
+        </div>
+      )}
+
       {/* 1. HERO */}
       <section className="relative bg-gradient-to-br from-[#240307] via-[#5c0b14] to-[#1a0204] text-white border-b-4 border-amber-500/80">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-10 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-9 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4 min-w-0">
             <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-bold text-amber-300 bg-black/40 border border-amber-400/50 px-3.5 py-1.5 rounded-full shadow-sm">
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
@@ -311,35 +382,45 @@ export default function HomePage() {
               )}
             </p>
 
-            <div className="flex flex-wrap gap-2 text-[11px] font-bold text-amber-100/90 pt-0.5">
-              <span className="bg-white/10 border border-white/15 px-3 py-1 rounded-lg">
-                ✓ अनुभव: 2 वर्ष
-              </span>
-              <span className="bg-white/10 border border-white/15 px-3 py-1 rounded-lg">
-                ✓ 21 / 31 / 108 जड़ी-बूटी हवन
-              </span>
-              <span className="bg-white/10 border border-white/15 px-3 py-1 rounded-lg">
-                ✓ नाम व गोत्र से शास्त्रोक्त संकल्प
-              </span>
+            {/* Quick Sankalp / Problem Chips (1-Tap Fill + Scroll) */}
+            <div className="space-y-1.5 pt-0.5">
+              <p className="text-[11px] font-bold text-amber-200/90">
+                {t(
+                  "उद्देश्य अनुसार त्वरित संकल्प चुनें:",
+                  "Quick select by sankalp purpose:"
+                )}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {SANKALP_CHIPS.map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    onClick={() => applyChipAndScroll(chip.note)}
+                    className="min-h-[36px] bg-white/10 hover:bg-amber-400 hover:text-[#1f1410] border border-amber-300/35 text-amber-100 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold transition cursor-pointer"
+                  >
+                    + {chip.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="flex flex-wrap gap-2.5 pt-2">
               <a
                 href="#havan-shulk"
-                className="bg-gradient-to-r from-[#7c111d] to-[#a11727] hover:from-[#941524] hover:to-[#bd1b2e] border border-amber-300/60 text-white font-bold px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm shadow-lg hover:-translate-y-0.5 transition duration-200"
+                className="min-h-[42px] inline-flex items-center bg-gradient-to-r from-[#7c111d] to-[#a11727] hover:from-[#941524] hover:to-[#bd1b2e] border border-amber-300/60 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg hover:-translate-y-0.5 transition duration-200"
               >
                 {t("हवन व दक्षिणा देखें >", "View Havans & Dakshina >")}
               </a>
               <a
                 href="#booking-form"
-                className="bg-white hover:bg-amber-50 text-[#1f1410] font-bold px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm shadow-lg hover:-translate-y-0.5 transition duration-200"
+                className="min-h-[42px] inline-flex items-center bg-white hover:bg-amber-50 text-[#1f1410] font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg hover:-translate-y-0.5 transition duration-200"
               >
                 {t("सीधी WhatsApp बुकिंग", "Direct WhatsApp Booking")}
               </a>
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="bg-black/40 hover:bg-black/65 border border-amber-300/40 text-amber-200 font-bold px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm hover:-translate-y-0.5 transition duration-200 cursor-pointer"
+                className="min-h-[42px] inline-flex items-center bg-black/40 hover:bg-black/65 border border-amber-300/40 text-amber-200 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm hover:-translate-y-0.5 transition duration-200 cursor-pointer"
               >
                 {copiedLink ? "✓ लिंक कॉपी हो गया" : "लिंक कॉपी करें"}
               </button>
@@ -348,7 +429,16 @@ export default function HomePage() {
 
           <div className="lg:col-span-5 flex justify-center">
             <div className="group bg-gradient-to-b from-[#fffdf9] to-[#f7ecda] text-[#1f1410] border-2 border-amber-400 rounded-3xl p-4 max-w-sm w-full text-center shadow-2xl hover:shadow-[0_24px_60px_rgba(245,158,11,0.28)] hover:-translate-y-1 transition duration-300">
-              <div className="overflow-hidden rounded-2xl border border-amber-300 relative">
+              <button
+                type="button"
+                onClick={() =>
+                  setLightboxImg({
+                    src: heroBroken ? "/images/temple.webp" : "/images/pavan-3.jpeg",
+                    title: "पंडित पवन शर्मा — पीले वस्त्र",
+                  })
+                }
+                className="block w-full overflow-hidden rounded-2xl border border-amber-300 relative cursor-pointer"
+              >
                 <img
                   src={heroBroken ? "/images/temple.webp" : "/images/pavan-3.jpeg"}
                   alt="पंडित पवन शर्मा — पीले वस्त्र"
@@ -356,9 +446,9 @@ export default function HomePage() {
                   className="w-full h-64 sm:h-80 object-cover object-top group-hover:scale-105 transition duration-500"
                 />
                 <span className="absolute bottom-2.5 left-2.5 right-2.5 bg-black/65 backdrop-blur-sm text-amber-200 text-[11px] font-bold py-1 px-2.5 rounded-lg">
-                  विप्र वाणी वैदिक गुरुकुल • उज्जैन
+                  विप्र वाणी वैदिक गुरुकुल • उज्जैन (बड़ा देखें)
                 </span>
-              </div>
+              </button>
               <p className="mt-3 text-base sm:text-lg font-extrabold text-[#6b0f1a]">
                 {t("पंडित पवन शर्मा", "Pandit Pavan Sharma")}
               </p>
@@ -401,6 +491,20 @@ export default function HomePage() {
           </Link>
         </div>
 
+        {/* Fee vs Dakshina Clarity Strip */}
+        <div className="bg-amber-50/90 border border-amber-300 rounded-2xl p-3.5 sm:p-4 text-xs sm:text-sm text-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p className="font-semibold">
+            <span className="font-extrabold text-[#6b0f1a]">शुल्क व दक्षिणा स्पष्टता:</span>{" "}
+            प्रत्येक हवन में निर्धारित हवन शुल्क, जड़ी-बूटी संख्या, अनुष्ठान समय और दक्षिणा स्पष्ट रूप से दर्शायी गई है।
+          </p>
+          <a
+            href="#booking-form"
+            className="text-xs font-extrabold text-[#6b0f1a] underline shrink-0"
+          >
+            सीधे फ़ॉर्म पर जाएँ ↓
+          </a>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {HAVAN_CARDS.map((card) => (
             <div
@@ -430,14 +534,14 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => selectAndScroll(card.bookingLabel)}
-                  className="w-full bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-sm hover:shadow-md cursor-pointer transition duration-200"
+                  className="w-full min-h-[42px] bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-sm hover:shadow-md cursor-pointer transition duration-200"
                 >
                   {t("बुकिंग चुनें", "Select for Booking")}
                 </button>
                 <button
                   type="button"
                   onClick={() => askWhatsApp(card.bookingLabel)}
-                  className="w-full border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold py-2 rounded-xl text-xs cursor-pointer transition duration-200"
+                  className="w-full min-h-[40px] border border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold py-2 rounded-xl text-xs cursor-pointer transition duration-200"
                 >
                   {t("WhatsApp परामर्श", "Ask on WhatsApp")}
                 </button>
@@ -446,10 +550,14 @@ export default function HomePage() {
           ))}
         </div>
 
+        {/* Interactive Filter Tabs for Puja & Prayog */}
         <div className="pt-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-lg sm:text-xl font-extrabold text-[#1f1410]">
-              {t("पूजा, प्रयोग एवं विशेष हवन सूची", "Puja, Prayog & Special Havan List")}
+              {t(
+                "पूजा, प्रयोग एवं विशेष हवन सूची",
+                "Puja, Prayog & Special Havan List"
+              )}
             </h3>
             <div className="flex flex-wrap gap-1.5 bg-[#fbf7f0] border border-amber-300 p-1 rounded-xl text-xs font-bold">
               {[
@@ -462,9 +570,11 @@ export default function HomePage() {
                   key={tab.key}
                   type="button"
                   onClick={() =>
-                    setActiveFilter(tab.key as "all" | "prayog" | "havan" | "puja")
+                    setActiveFilter(
+                      tab.key as "all" | "prayog" | "havan" | "puja"
+                    )
                   }
-                  className={`px-3 py-1.5 rounded-lg cursor-pointer transition duration-200 ${
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg cursor-pointer transition duration-200 ${
                     activeFilter === tab.key
                       ? "bg-[#6b0f1a] text-white shadow-sm"
                       : "text-stone-700 hover:text-[#6b0f1a]"
@@ -496,7 +606,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => selectAndScroll(item.title)}
-                  className="w-full bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2 rounded-xl text-xs cursor-pointer transition duration-200"
+                  className="w-full min-h-[38px] bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold py-2 rounded-xl text-xs cursor-pointer transition duration-200"
                 >
                   {t("बुक करें", "Book Now")}
                 </button>
@@ -506,16 +616,27 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. मंदिर परिचय व पंडित परिचय + अनुभव */}
+      {/* 3. मंदिर परिचय व पंडित परिचय + यजमान अनुभव */}
       <section className="bg-white/85 border-y border-amber-200 py-10 px-3 sm:px-4 space-y-8">
         <div className="max-w-7xl mx-auto bg-white border border-amber-300 rounded-3xl p-4 sm:p-8 shadow-sm hover:shadow-xl transition duration-300 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-5 group overflow-hidden rounded-2xl border border-amber-300">
-            <img
-              src={templeBroken ? "/images/logo.webp" : "/images/temple.webp"}
-              alt="श्री बगलामुखी मंदिर नलखेड़ा"
-              onError={() => setTempleBroken(true)}
-              className="w-full h-60 sm:h-72 object-cover group-hover:scale-105 transition duration-500"
-            />
+            <button
+              type="button"
+              onClick={() =>
+                setLightboxImg({
+                  src: templeImgSrc,
+                  title: "श्री बगलामुखी मंदिर — नलखेड़ा धाम",
+                })
+              }
+              className="block w-full cursor-pointer"
+            >
+              <img
+                src={templeImgSrc}
+                alt="श्री बगलामुखी मंदिर नलखेड़ा"
+                onError={() => setTempleBroken(true)}
+                className="w-full h-60 sm:h-72 object-cover group-hover:scale-105 transition duration-500"
+              />
+            </button>
           </div>
           <div className="lg:col-span-7 space-y-3 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -552,7 +673,9 @@ export default function HomePage() {
               </div>
               <div className="bg-[#fbf7f0] border border-amber-200 rounded-xl p-3">
                 <p className="text-stone-500">मंदिर स्थान</p>
-                <p className="font-extrabold text-[#6b0f1a]">नलखेड़ा (आगर-मालवा)</p>
+                <p className="font-extrabold text-[#6b0f1a]">
+                  नलखेड़ा (आगर-मालवा)
+                </p>
               </div>
             </div>
           </div>
@@ -624,10 +747,16 @@ export default function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-bold text-amber-800">
-              {t("• ऑटो स्लाइडर गैलरी व वीडियो •", "• AUTO SLIDER GALLERY & VIDEO •")}
+              {t(
+                "• ऑटो स्लाइडर गैलरी व वीडियो •",
+                "• AUTO SLIDER GALLERY & VIDEO •"
+              )}
             </p>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1f1410]">
-              {t("दीपक साधना व अनुष्ठान गैलरी", "Deepak Sadhana & Anushthan Gallery")}
+              {t(
+                "दीपक साधना व अनुष्ठान गैलरी",
+                "Deepak Sadhana & Anushthan Gallery"
+              )}
             </h2>
           </div>
           <Link
@@ -649,9 +778,13 @@ export default function HomePage() {
                 <span className="text-xs font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full">
                   स्लाइडर ({slideIdx + 1} / {GALLERY_SLIDES.length})
                 </span>
-                <span className="text-[11px] font-semibold text-stone-500">
-                  {isSliderPaused ? "⏸ रुका हुआ" : "▶ ऑटो स्लाइड"}
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsSliderPaused((prev) => !prev)}
+                  className="text-[11px] font-bold bg-[#fbf7f0] border border-amber-300 text-stone-700 px-2.5 py-1 rounded-full cursor-pointer"
+                >
+                  {isSliderPaused ? "▶ चलाएँ" : "⏸ रोकें"}
+                </button>
               </div>
               <div className="flex gap-2">
                 <button
@@ -661,7 +794,7 @@ export default function HomePage() {
                       prev === 0 ? GALLERY_SLIDES.length - 1 : prev - 1
                     )
                   }
-                  className="px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs cursor-pointer transition"
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs cursor-pointer transition"
                 >
                   ← पिछला
                 </button>
@@ -672,14 +805,23 @@ export default function HomePage() {
                       prev === GALLERY_SLIDES.length - 1 ? 0 : prev + 1
                     )
                   }
-                  className="px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs cursor-pointer transition"
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold text-xs cursor-pointer transition"
                 >
                   अगला →
                 </button>
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-amber-200 group">
+            <button
+              type="button"
+              onClick={() =>
+                setLightboxImg({
+                  src: currentSlideImg,
+                  title: currentSlide.title,
+                })
+              }
+              className="block w-full overflow-hidden rounded-2xl border border-amber-200 group cursor-pointer"
+            >
               <img
                 src={currentSlideImg}
                 alt={currentSlide.title}
@@ -688,7 +830,7 @@ export default function HomePage() {
                 }
                 className="w-full h-64 sm:h-96 object-cover object-top group-hover:scale-105 transition duration-500"
               />
-            </div>
+            </button>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -750,10 +892,10 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-extrabold text-[#1f1410] cursor-pointer"
+                  className="w-full min-h-[40px] flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-extrabold text-[#1f1410] cursor-pointer"
                 >
                   <span>{faq.q}</span>
-                  <span className="text-[#6b0f1a] text-base">
+                  <span className="text-[#6b0f1a] text-base shrink-0">
                     {openFaq === idx ? "−" : "+"}
                   </span>
                 </button>
@@ -798,7 +940,10 @@ export default function HomePage() {
       </section>
 
       {/* 6. WhatsApp Booking Form */}
-      <BookingForm selectedService={selectedService} />
+      <BookingForm
+        selectedService={selectedService}
+        quickNote={quickNote}
+      />
     </div>
   );
 }
