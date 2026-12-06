@@ -12,6 +12,50 @@ const INSTAGRAM_URL =
   "https://www.instagram.com/pavan_sharma0002?cnvx=Y2p6NTVpa2cxaGN0";
 const LIVE_URL = "https://maa-baglamukhi1.vercel.app/";
 
+function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function GmailIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
+      <path d="M3.5 6l8.5 6.5L20.5 6" />
+    </svg>
+  );
+}
+
+function PhoneIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z" />
+    </svg>
+  );
+}
+
+function LocationIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M12 21s7-6.2 7-11.5a7 7 0 10-14 0C5 14.8 12 21 12 21z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </svg>
+  );
+}
+
+function SparkleIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z" />
+    </svg>
+  );
+}
+
 const HIGHLIGHT_ROTATION = [
   "बगलामुखी ब्रह्मास्त्र प्रयोग • दीपक व चौकी साधना",
   "21 / 31 / 108 जड़ी-बूटी द्वारा तांत्रिक हवन",
@@ -175,9 +219,9 @@ const GALLERY_SLIDES = [
     caption: "विप्र वाणी वैदिक गुरुकुल उज्जैन • अनुभव: 2 वर्ष",
   },
   {
-    src: "/images/pavan-1.jpeg",
+    src: "/images/pavan-2.jpeg",
     fallback: "/images/temple.webp",
-    title: "पंडित पवन शर्मा — मंदिर प्रांगण",
+    title: "पूजन आसन व आशीर्वाद",
     caption: "माँ बगलामुखी नलखेड़ा व उज्जैन साधना परंपरा",
   },
 ];
@@ -306,11 +350,8 @@ export default function HomePage() {
     const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
     const diff = touchStartX.current - endX;
     if (Math.abs(diff) > 40) {
-      if (diff > 0) {
-        goNextSlide();
-      } else {
-        goPrevSlide();
-      }
+      if (diff > 0) goNextSlide();
+      else goPrevSlide();
     }
     touchStartX.current = null;
   };
@@ -413,8 +454,9 @@ export default function HomePage() {
             </h1>
 
             <div className="bg-white/10 border border-amber-300/35 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2">
-              <span className="text-xs sm:text-sm font-bold text-amber-200 truncate">
-                ✦ {HIGHLIGHT_ROTATION[heroIdx]}
+              <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-200 truncate">
+                <SparkleIcon className="w-4 h-4 text-amber-300 shrink-0" />
+                <span className="truncate">{HIGHLIGHT_ROTATION[heroIdx]}</span>
               </span>
               <span className="text-[10px] font-bold text-amber-300 shrink-0">
                 {heroIdx + 1}/{HIGHLIGHT_ROTATION.length}
@@ -462,6 +504,15 @@ export default function HomePage() {
               >
                 {t("सीधी WhatsApp बुकिंग", "Direct WhatsApp Booking")}
               </a>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[42px] inline-flex items-center gap-1.5 bg-black/40 hover:bg-black/65 border border-amber-300/40 text-amber-200 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm hover:-translate-y-0.5 active:scale-[0.98] transition duration-200"
+              >
+                <InstagramIcon className="w-4 h-4 text-amber-300" />
+                <span>Instagram</span>
+              </a>
               <button
                 type="button"
                 onClick={handleCopyLink}
@@ -503,8 +554,9 @@ export default function HomePage() {
                   "2 Years Exp • Maa Baglamukhi Nalkheda"
                 )}
               </p>
-              <p className="text-xs font-bold text-amber-800 mt-1">
-                {PHONE_DISPLAY}
+              <p className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-amber-800 mt-1">
+                <PhoneIcon className="w-3.5 h-3.5 text-[#6b0f1a]" />
+                <span>{PHONE_DISPLAY}</span>
               </p>
             </div>
           </div>
@@ -755,8 +807,9 @@ export default function HomePage() {
           </div>
           <div className="lg:col-span-7 space-y-3 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold text-amber-800">
-                {t("• मंदिर परिचय •", "• MANDIR OVERVIEW •")}
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800">
+                <LocationIcon className="w-4 h-4 text-[#6b0f1a]" />
+                <span>{t("मंदिर परिचय", "MANDIR OVERVIEW")}</span>
               </span>
               <Link
                 href="/mandir"
@@ -1026,30 +1079,50 @@ export default function HomePage() {
         </div>
 
         <div className="bg-white border border-amber-300 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="space-y-1 text-xs sm:text-sm text-stone-800 min-w-0">
+          <div className="space-y-2 text-xs sm:text-sm text-stone-800 min-w-0">
             <p className="text-xs font-bold text-amber-800">• संपर्क विवरण •</p>
             <h3 className="text-lg sm:text-xl font-extrabold text-[#1f1410]">
               पंडित पवन शर्मा — माँ बगलामुखी नलखेड़ा • विप्र वाणी वैदिक गुरुकुल उज्जैन
             </h3>
-            <p className="break-words">
-              <strong>मोबाइल / WhatsApp:</strong> {PHONE_DISPLAY} •{" "}
-              <strong>ईमेल:</strong> {EMAIL_DISPLAY}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-stone-700 font-semibold">
+              <span className="inline-flex items-center gap-1.5">
+                <PhoneIcon className="w-3.5 h-3.5 text-[#6b0f1a]" />
+                <span>{PHONE_DISPLAY}</span>
+              </span>
+              <a
+                href={`mailto:${EMAIL_DISPLAY}`}
+                className="inline-flex items-center gap-1.5 hover:text-[#6b0f1a] break-all transition"
+              >
+                <GmailIcon className="w-4 h-4 text-rose-700 shrink-0" />
+                <span>{EMAIL_DISPLAY}</span>
+              </a>
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[#6b0f1a] hover:underline font-bold"
+              >
+                <InstagramIcon className="w-4 h-4 text-pink-600 shrink-0" />
+                <span>@pavan_sharma0002</span>
+              </a>
+            </div>
           </div>
+
           <div className="flex flex-wrap gap-2.5 shrink-0">
             <Link
               href="/contact"
-              className="bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition"
+              className="inline-flex items-center gap-1.5 bg-[#6b0f1a] hover:bg-[#520912] text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition"
             >
-              संपर्क पेज खोलें →
+              <span>संपर्क पेज खोलें →</span>
             </Link>
             <a
               href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="border border-amber-300 hover:bg-amber-50 text-[#1f1410] font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition"
+              className="inline-flex items-center gap-1.5 border border-amber-300 hover:bg-amber-50 text-[#1f1410] font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition"
             >
-              Instagram (@pavan_sharma0002)
+              <InstagramIcon className="w-4 h-4 text-pink-600" />
+              <span>Instagram</span>
             </a>
           </div>
         </div>

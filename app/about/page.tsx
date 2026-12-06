@@ -10,6 +10,33 @@ const EMAIL_DISPLAY = "sharmapavan8451@gmail.com";
 const INSTAGRAM_URL =
   "https://www.instagram.com/pavan_sharma0002?cnvx=Y2p6NTVpa2cxaGN0";
 
+function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function GmailIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
+      <path d="M3.5 6l8.5 6.5L20.5 6" />
+    </svg>
+  );
+}
+
+function PhoneIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z" />
+    </svg>
+  );
+}
+
 const REVIEWS = [
   {
     name: "राहुल शर्मा",
@@ -98,7 +125,7 @@ export default function AboutPage() {
 
       <section className="bg-white border-b border-amber-200 py-10 sm:py-14 px-3 sm:px-4">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+          <div className="lg:col-span-5">
             <button
               type="button"
               onClick={() =>
@@ -107,28 +134,12 @@ export default function AboutPage() {
                   title: "पंडित पवन शर्मा — पीतांबरी वस्त्र",
                 })
               }
-              className="group overflow-hidden rounded-2xl border-2 border-amber-300 shadow-md hover:shadow-xl transition duration-300 cursor-pointer"
+              className="group block w-full overflow-hidden rounded-2xl border-2 border-amber-300 shadow-md hover:shadow-xl transition duration-300 cursor-pointer"
             >
               <img
                 src="/images/pavan-3.jpeg"
                 alt="पंडित पवन शर्मा — पीतांबरी वस्त्र"
-                className="w-full h-64 sm:h-80 object-cover object-top group-hover:scale-105 transition duration-500"
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setPreviewImg({
-                  src: "/images/pavan-1.jpeg",
-                  title: "पंडित पवन शर्मा — उज्जैन",
-                })
-              }
-              className="group overflow-hidden rounded-2xl border-2 border-amber-300 shadow-md hover:shadow-xl transition duration-300 cursor-pointer"
-            >
-              <img
-                src="/images/pavan-1.jpeg"
-                alt="पंडित पवन शर्मा — उज्जैन"
-                className="w-full h-64 sm:h-80 object-cover object-top group-hover:scale-105 transition duration-500"
+                className="w-full h-72 sm:h-96 object-cover object-top group-hover:scale-105 transition duration-500"
               />
             </button>
           </div>
@@ -164,7 +175,7 @@ export default function AboutPage() {
               )}
             </p>
 
-            <div className="text-xs sm:text-sm text-stone-800 space-y-1.5 bg-[#fbf7f0] border border-amber-200 rounded-2xl p-4 shadow-inner">
+            <div className="text-xs sm:text-sm text-stone-800 space-y-2 bg-[#fbf7f0] border border-amber-200 rounded-2xl p-4 shadow-inner">
               <p>
                 <strong>अनुभव:</strong> 2 वर्ष
               </p>
@@ -174,14 +185,20 @@ export default function AboutPage() {
               <p>
                 <strong>मंदिर स्थान:</strong> माँ बगलामुखी सिद्धपीठ, नलखेड़ा, जिला - आगर मालवा (म.प्र.) - 465445
               </p>
-              <p>
-                <strong>मोबाइल / WhatsApp:</strong> {PHONE_DISPLAY}
+              <p className="flex items-center gap-2">
+                <PhoneIcon className="w-4 h-4 text-[#6b0f1a] shrink-0" />
+                <strong>मोबाइल / WhatsApp:</strong> <span>{PHONE_DISPLAY}</span>
               </p>
-              <p>
-                <strong>ईमेल:</strong> {EMAIL_DISPLAY}
+              <p className="flex items-center gap-2 break-all">
+                <GmailIcon className="w-4 h-4 text-rose-700 shrink-0" />
+                <strong>ईमेल:</strong>
+                <a href={`mailto:${EMAIL_DISPLAY}`} className="underline hover:text-[#6b0f1a]">
+                  {EMAIL_DISPLAY}
+                </a>
               </p>
-              <p>
-                <strong>Instagram:</strong>{" "}
+              <p className="flex items-center gap-2">
+                <InstagramIcon className="w-4 h-4 text-pink-600 shrink-0" />
+                <strong>Instagram:</strong>
                 <a
                   href={INSTAGRAM_URL}
                   target="_blank"
@@ -206,9 +223,10 @@ export default function AboutPage() {
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[42px] inline-flex items-center bg-white hover:bg-amber-50 border border-amber-300 text-[#1f1410] font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition"
+                className="min-h-[42px] inline-flex items-center gap-2 bg-white hover:bg-amber-50 border border-amber-300 text-[#1f1410] font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition"
               >
-                Instagram देखें
+                <InstagramIcon className="w-4 h-4 text-pink-600" />
+                <span>Instagram</span>
               </a>
             </div>
           </div>

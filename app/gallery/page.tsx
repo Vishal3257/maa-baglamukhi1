@@ -49,14 +49,6 @@ const GALLERY_SLIDES: GalleryMediaItem[] = [
     descEn: "Vipra Vani Vedic Gurukul Ujjain • 2 Years Exp.",
   },
   {
-    src: "/images/pavan-1.jpeg",
-    fallbackSrc: "/images/temple.webp",
-    titleHi: "पंडित पवन शर्मा — मंदिर प्रांगण",
-    titleEn: "Pandit Pavan Sharma — Temple Courtyard",
-    descHi: "माँ बगलामुखी नलखेड़ा व उज्जैन साधना परंपरा।",
-    descEn: "Maa Baglamukhi Nalkheda & Ujjain sadhana tradition.",
-  },
-  {
     src: "/images/pavan-2.jpeg",
     fallbackSrc: "/images/temple.webp",
     titleHi: "पूजन आसन एवं आशीर्वाद",
